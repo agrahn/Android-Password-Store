@@ -73,6 +73,7 @@ dependencies {
   implementation(libs.build.semver)
   implementation(libs.build.spotless)
   implementation(libs.build.vcu)
+  implementation(platform(libs.kotlinx.coroutines.bom))
   implementation(libs.kotlinx.coroutines.core)
   // implementation(libs.build.diffutils)
   // implementation(libs.build.download)

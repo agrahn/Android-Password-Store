@@ -78,6 +78,7 @@ dependencies {
   implementation(libs.kotlinx.collections.immutable)
   implementation(platform(libs.kotlinx.coroutines.bom))
   implementation(libs.kotlinx.coroutines.core)
+  implementation(platform(libs.kotlinx.serialization.bom))
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.kotlinx.serialization.cbor)
 

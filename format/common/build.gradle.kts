@@ -8,6 +8,7 @@ plugins {
 }
 
 dependencies {
+  implementation(platform(libs.kotlinx.coroutines.bom))
   api(libs.kotlinx.coroutines.core)
   api(libs.thirdparty.kotlinResult)
   implementation(projects.coroutineUtils)
