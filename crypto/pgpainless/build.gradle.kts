@@ -8,6 +8,7 @@ dependencies {
   api(projects.crypto.common)
   implementation(libs.androidx.annotation)
   implementation(libs.dagger.hilt.core)
+  implementation(platform(libs.kotlinx.coroutines.bom))
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.thirdparty.kotlinResult)
   implementation(libs.thirdparty.kotlinResult.coroutines)
