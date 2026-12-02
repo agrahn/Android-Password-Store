@@ -44,6 +44,7 @@ dependencies {
   implementation(libs.thirdparty.bouncycastle.bcutil)
   implementation(libs.thirdparty.bouncycastle.bcpg)
   ksp(libs.dagger.hilt.compiler)
+  ksp(libs.kotlin.metadata.jvm)
   implementation(libs.androidx.annotation)
   coreLibraryDesugaring(libs.android.desugarJdkLibs)
   implementation(projects.autofillParser)
