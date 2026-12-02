@@ -120,7 +120,7 @@ public sealed class PGPIdentifier {
               email = emailMatcher.group(EmailRegex.EMAIL)
             }
           }
-          return email ?: name
+          return email ?: name?.let { if (it.first() == '*') it.substring(1) else it }
         }
       }
       return null
