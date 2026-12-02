@@ -13,7 +13,7 @@ import org.slf4j.spi.LoggerFactoryBinder
 
 class StaticLoggerBinder : LoggerFactoryBinder {
   private val loggerFactory: ILoggerFactory = LogcatLoggerFactory()
-  private val loggerFactoryClassStr = LogcatLoggerFactory::javaClass.name
+  private val loggerFactoryClassStr = LogcatLoggerFactory::class.java.name
 
   override fun getLoggerFactory(): ILoggerFactory {
     return loggerFactory
