@@ -26,6 +26,7 @@ import kotlinx.coroutines.async
  *
  * https://publicsuffix.org/ https://github.com/publicsuffix/list
  */
+@Suppress("RawDispatchersUse")
 internal class PublicSuffixList(
   context: Context,
   dispatcher: CoroutineDispatcher = Dispatchers.IO,

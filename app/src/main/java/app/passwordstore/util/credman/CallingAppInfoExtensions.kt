@@ -5,7 +5,6 @@
 
 package app.passwordstore.util.credman
 
-import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.credentials.provider.CallingAppInfo
@@ -179,10 +178,10 @@ private fun CallingAppInfo.extractSha256CertFingerprints(): List<String> {
 }
 
 /** returns cached or downloaded asset links for a given RP ID */
-@SuppressLint("RawDispatchersUse")
 private fun fetchAssetLinks(rpId: String): Result<String, Throwable> = runCatching {
   assetLinks.get(rpId)
     ?: run {
+      @Suppress("RawDispatchersUse")
       runBlocking(Dispatchers.IO) {
           val host = "https://$rpId"
           URI("$host/.well-known/assetlinks.json").toURL().readText()
