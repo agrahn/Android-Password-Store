@@ -413,6 +413,7 @@
   <string name="internal_repo">versteckt, app-intern (empfohlen)</string>
   <string name="shared_repo">freigegebener Ordner</string>
 
+  <string name="new_folder_git_backed">Git-Versionsverwaltung</string>
 
   <!-- SSH port validation -->
   <string name="ssh_scheme_needed_title">Möglicherweise inkorrekte URL</string>

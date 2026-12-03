@@ -417,6 +417,8 @@
   <string name="shared_repo">shared folder</string>
   <string name="shared_repo_path" translatable="false">%1$s › PasswordStore</string>
 
+  <string name="new_folder_git_backed">Git version control</string>
+
   <!-- SSH port validation -->
   <string name="ssh_scheme_needed_title">Potentially incorrect URL</string>
   <string name="git_scheme_disallowed_title">Using the git:// protocol is discouraged</string>
