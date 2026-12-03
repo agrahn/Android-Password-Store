@@ -39,6 +39,12 @@ object LintConfig {
     disable += "TrulyRandom"
     // I can't do anything about this
     disable += "ObsoleteLintCustomCheck"
+    // Third-party libraries may reference packages not in Android
+    disable += "InvalidPackage"
+    if (isJVM) {
+      // KSP-generated Dagger/Hilt code lacks nullability annotations
+      disable += "UnknownNullness"
+    }
     if (!isJVM) {
       // Enable compose-lint-checks' Material 2 detector
       enable += "ComposeM2Api"
