@@ -27,7 +27,6 @@ import app.passwordstore.util.extensions.windowInsetsLambda
 import app.passwordstore.util.settings.PreferenceKeys
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 
@@ -44,7 +43,7 @@ class KeySelectionFragment : Fragment(R.layout.fragment_key_selection) {
           data.getStringExtra(PGPKeyListActivity.EXTRA_SELECTED_KEY)
             ?: return@registerForActivityResult
         lifecycleScope.launch {
-          val gpgIdentifierFile = File(PasswordRepository.getRepositoryDirectory(), ".gpg-id")
+          val gpgIdentifierFile = PasswordRepository.getRepositoryDirectory().resolve(".gpg-id")
           gpgIdentifierFile.writeText(selectedKeyId + "\n")
           settings.edit { putBoolean(PreferenceKeys.REPOSITORY_INITIALIZED, true) }
           requireActivity()

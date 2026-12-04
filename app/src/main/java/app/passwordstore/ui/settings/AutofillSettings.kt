@@ -5,7 +5,6 @@
 
 package app.passwordstore.ui.settings
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
@@ -42,7 +41,6 @@ class AutofillSettings(private val activity: FragmentActivity) : SettingsProvide
   private fun showAutofillDialog() {
     MaterialAlertDialogBuilder(activity).run {
       setTitle(R.string.pref_autofill_enable_title)
-      @SuppressLint("InflateParams")
       val layout = activity.layoutInflater.inflate(R.layout.oreo_autofill_instructions, null)
       val supportedBrowsersTextView = layout.findViewById<AppCompatTextView>(R.id.supportedBrowsers)
       supportedBrowsersTextView.text =

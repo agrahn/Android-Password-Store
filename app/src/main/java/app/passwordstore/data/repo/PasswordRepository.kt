@@ -139,8 +139,8 @@ object PasswordRepository {
 
   fun getRepositoryDirectory(): File =
     if (settings.getBoolean(PreferenceKeys.PREF_SHARED_REPO, false))
-      File(File(Environment.getExternalStorageDirectory(), "PasswordStore"), "store")
-    else File(filesDir, "store")
+      Environment.getExternalStorageDirectory().resolve("PasswordStore").resolve("store")
+    else filesDir.resolve("store")
 
   /* referencePath: /a/b/c
    * /a/b/c/d/e/dir -> /d/e/dir
