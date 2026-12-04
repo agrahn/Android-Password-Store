@@ -21,10 +21,7 @@ import app.passwordstore.ui.pgp.PGPKeyListActivity
 import app.passwordstore.util.extensions.commitChange
 import app.passwordstore.util.extensions.isInsideRepository
 import app.passwordstore.util.extensions.unsafeLazy
-import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import java.io.File
 import kotlinx.coroutines.runBlocking
 
@@ -80,11 +77,8 @@ class FolderCreationDialogFragment : DialogFragment() {
     }
 
   private fun createDirectory(currentDir: String) {
-    val dialog = requireDialog()
-    val folderNameView = dialog.findViewById<TextInputEditText>(R.id.folder_name_text)
-    val folderNameViewContainer = dialog.findViewById<TextInputLayout>(R.id.folder_name_container)
-    newFolder = File("$currentDir/${folderNameView.text}")
-    folderNameViewContainer.error =
+    newFolder = File("$currentDir/${binding.folderNameText.text}")
+    binding.folderNameContainer.error =
       when {
         !newFolder.isInsideRepository() ->
           getString(R.string.message_error_destination_outside_repo)
@@ -92,9 +86,9 @@ class FolderCreationDialogFragment : DialogFragment() {
         newFolder.isDirectory -> getString(R.string.folder_creation_err_folder_exists)
         else -> null
       }
-    if (folderNameViewContainer.error != null) return
+    if (binding.folderNameContainer.error != null) return
     newFolder.mkdirs()
-    if (dialog.findViewById<MaterialCheckBox>(R.id.set_gpg_key).isChecked) {
+    if (binding.setGpgKey.isChecked) {
       gpgKeySelectAction.launch(PGPKeyListActivity.newIntent(requireContext(), keySelection = true))
       return
     }

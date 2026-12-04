@@ -5,7 +5,6 @@
 
 package app.passwordstore.util.git.operation
 
-import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
@@ -15,6 +14,7 @@ import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.FragmentActivity
 import app.passwordstore.R
 import app.passwordstore.crypto.PGPIdentifier.KeyId
+import app.passwordstore.databinding.GitCredentialLayoutBinding
 import app.passwordstore.ui.git.base.BaseGitActivity
 import app.passwordstore.util.auth.BiometricAuthenticator
 import app.passwordstore.util.auth.BiometricAuthenticator.Result as BiometricResult
@@ -26,10 +26,7 @@ import app.passwordstore.util.git.sshj.SshKey
 import app.passwordstore.util.settings.AuthMode
 import app.passwordstore.util.settings.PreferenceKeys
 import com.github.michaelbull.result.get
-import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import java.security.KeyPair
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
@@ -178,24 +175,20 @@ class CredentialFinder(
     }
 
     if (cachedPassphrase == null) {
-      val layoutInflater = LayoutInflater.from(callingActivity)
+      val binding = GitCredentialLayoutBinding.inflate(LayoutInflater.from(callingActivity))
 
-      @SuppressLint("InflateParams")
-      val dialogView = layoutInflater.inflate(R.layout.git_credential_layout, null)
-      val credentialLayout =
-        dialogView.findViewById<TextInputLayout>(R.id.git_auth_passphrase_layout)
-      val editCredential = dialogView.findViewById<TextInputEditText>(R.id.git_auth_credential)
-      credentialLayout.setHint(hintRes)
-      editCredential.setHint(hintRes)
-      val rememberCredentialCheckBox =
-        dialogView.findViewById<MaterialCheckBox>(R.id.git_auth_remember_credential)
-      rememberCredentialCheckBox.setVisibility(rememberPassphraseVisible)
-      rememberCredentialCheckBox.isChecked = rememberPassphrase
-      rememberCredentialCheckBox.setText(rememberRes)
+      binding.gitAuthPassphraseLayout.setHint(hintRes)
+      binding.gitAuthCredential.setHint(hintRes)
+      binding.gitAuthRememberCredential.setVisibility(rememberPassphraseVisible)
+      binding.gitAuthRememberCredential.isChecked = rememberPassphrase
+      binding.gitAuthRememberCredential.setText(rememberRes)
+
       if (isRetry) {
-        credentialLayout.error = callingActivity.resources.getString(errorRes)
+        binding.gitAuthPassphraseLayout.error = callingActivity.resources.getString(errorRes)
         // Reset error when user starts entering a password
-        editCredential.doOnTextChanged { _, _, _, _ -> credentialLayout.error = null }
+        binding.gitAuthCredential.doOnTextChanged { _, _, _, _ ->
+          binding.gitAuthPassphraseLayout.error = null
+        }
       }
       val message =
         callingActivity.resources.getString(messageRes) +
@@ -206,11 +199,12 @@ class CredentialFinder(
         .run {
           setTitle(R.string.passphrase_dialog_title)
           setMessage(message)
-          setView(dialogView)
+          setView(binding.root)
           setPositiveButton(R.string.dialog_ok) { _, _ ->
             val passphrase =
-              editCredential.text?.let { CharArray(it.length) { i -> it[i] } } ?: charArrayOf()
-            rememberPassphrase = rememberCredentialCheckBox.isChecked
+              binding.gitAuthCredential.text?.let { CharArray(it.length) { i -> it[i] } }
+                ?: charArrayOf()
+            rememberPassphrase = binding.gitAuthRememberCredential.isChecked
             /* non-PGP authentication (server passwd, imported ssh key):
              * we need to update cached passphrase on every attempt as we cannot verify correctness here */
             if (rememberPassphrase && passphrase.isNotEmpty() && SshKey.pgpLongKeyId == 0L) {
@@ -222,7 +216,7 @@ class CredentialFinder(
           }
           setCancelable(false)
           setNegativeButton(R.string.dialog_cancel) { _, _ -> cont.resume(null) }
-          setOnDismissListener { editCredential.text?.clear() }
+          setOnDismissListener { binding.gitAuthCredential.text?.clear() }
           create()
         }
         .run {

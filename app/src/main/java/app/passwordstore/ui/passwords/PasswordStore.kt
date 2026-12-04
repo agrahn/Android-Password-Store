@@ -140,7 +140,7 @@ class PasswordStore : BaseGitActivity() {
             logcat(ERROR) { "Tried moving something that appears non-existent." }
             continue
           }
-          val destinationFile = File(target.absolutePath + "/" + source.name)
+          val destinationFile = target.absoluteFile.resolve(source.name)
           val basename = source.nameWithoutExtension
           val sourceLongName =
             PasswordRepository.getLongName(
@@ -207,7 +207,7 @@ class PasswordStore : BaseGitActivity() {
         }
       }
       getPasswordFragment()?.dismissActionMode()
-      getPasswordFragment()?.scrollToOnNextRefresh(File(target, File(filesToMove[0]).name))
+      getPasswordFragment()?.scrollToOnNextRefresh(target.resolve(File(filesToMove[0]).name))
       refreshPasswordList(target)
     }
 

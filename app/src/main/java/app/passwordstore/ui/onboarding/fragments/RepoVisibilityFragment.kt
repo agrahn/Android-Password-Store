@@ -33,7 +33,6 @@ import app.passwordstore.util.extensions.windowInsetsLambda
 import app.passwordstore.util.settings.PreferenceKeys
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.runCatching
-import java.io.File
 import logcat.LogPriority.ERROR
 import logcat.asLog
 import logcat.logcat
@@ -65,7 +64,7 @@ class RepoVisibilityFragment : Fragment(R.layout.fragment_repo_visibility) {
   private val cloneAction =
     registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
       if (result.resultCode == AppCompatActivity.RESULT_OK) {
-        if (File(PasswordRepository.getRepositoryDirectory(), ".gpg-id").isFile()) {
+        if (PasswordRepository.getRepositoryDirectory().resolve(".gpg-id").isFile()) {
           settings.edit { putBoolean(PreferenceKeys.REPOSITORY_INITIALIZED, true) }
           finish()
         } else {
@@ -162,7 +161,7 @@ class RepoVisibilityFragment : Fragment(R.layout.fragment_repo_visibility) {
         check(localDir.mkdirs()) { "Failed to create directory!" }
         PasswordRepository.createRepository(localDir)
         PasswordRepository.initialize()
-        if (File(PasswordRepository.getRepositoryDirectory(), ".gpg-id").isFile()) {
+        if (PasswordRepository.getRepositoryDirectory().resolve(".gpg-id").isFile()) {
           settings.edit { putBoolean(PreferenceKeys.REPOSITORY_INITIALIZED, true) } // as Git repo
           finish()
         } else {

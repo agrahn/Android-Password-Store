@@ -28,7 +28,6 @@ import app.passwordstore.util.git.operation.CredentialFinder
 import app.passwordstore.util.settings.PreferenceKeys
 import com.github.michaelbull.result.getOrElse
 import com.github.michaelbull.result.runCatching
-import java.io.File
 import java.io.IOException
 import java.security.KeyFactory
 import java.security.KeyPair
@@ -130,10 +129,10 @@ object SshKey {
     get() = Application.instance.applicationContext
 
   private val privateKeyFile
-    get() = File(context.filesDir, ".ssh_key")
+    get() = context.filesDir.resolve(".ssh_key")
 
   private val publicKeyFile
-    get() = File(context.filesDir, ".ssh_key.pub")
+    get() = context.filesDir.resolve(".ssh_key.pub")
 
   var type: Type?
     get() = Type.fromValue(context.sharedPrefs.getString(PreferenceKeys.GIT_REMOTE_KEY_TYPE))

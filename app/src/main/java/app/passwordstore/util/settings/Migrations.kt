@@ -18,7 +18,6 @@ import app.passwordstore.util.extensions.getString
 import app.passwordstore.util.extensions.unsafeLazy
 import com.github.michaelbull.result.get
 import com.github.michaelbull.result.runCatching
-import java.io.File
 import java.net.URI
 import java.security.KeyStore
 import logcat.LogPriority.ERROR
@@ -64,11 +63,11 @@ private fun deleteKeystoreWrappedEd25519Key(sharedPrefs: SharedPreferences, cont
       clear()
     }
 
-    val privateKeyFile = File(context.filesDir, ".ssh_key")
+    val privateKeyFile = context.filesDir.resolve(".ssh_key")
     if (privateKeyFile.isFile) {
       privateKeyFile.delete()
     }
-    val publicKeyFile = File(context.filesDir, ".ssh_key.pub")
+    val publicKeyFile = context.filesDir.resolve(".ssh_key.pub")
     if (publicKeyFile.isFile) {
       publicKeyFile.delete()
     }
