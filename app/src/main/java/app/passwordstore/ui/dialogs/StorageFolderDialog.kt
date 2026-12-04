@@ -25,6 +25,7 @@ import app.passwordstore.util.settings.PreferenceKeys
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import android.os.Environment
+import androidx.appcompat.app.AlertDialog
 
 /** [DialogFragment] to request name for a new, external storage folder from the user */
 class StorageFolderDialog : DialogFragment() {
@@ -47,20 +48,22 @@ class StorageFolderDialog : DialogFragment() {
     builder.setPositiveButton(android.R.string.ok) { _, _ -> setStorageDirNameAndDismiss() }
     val dialog = builder.create()
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+    dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
     dialog.setOnShowListener {
       binding.folderNameText.apply {
         doOnTextChanged { name, _, _, _ ->
-            if(Environment.getExternalStorageDirectory().resolve("PasswordStore").resolve(name).exists())
-              binding.folderNameContainer.error = getString(R.string.pgp_wrong_passphrase_input)
-            else
+          if(name != null && name.length > 0) {
+            if(Environment.getExternalStorageDirectory().resolve("PasswordStore").resolve(name).exists()) {
+              binding.folderNameContainer.error = getString(R.string.folder_creation_err_name_in_use)
+              dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+            } else {
               binding.folderNameContainer.error = null
-        }
-        setOnKeyListener { _, keyCode, _ ->
-          if (keyCode == KeyEvent.KEYCODE_ENTER) {
-            setStorageDirNameAndDismiss()
-            return@setOnKeyListener true
+              dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
+            }  
+          } else{
+            binding.folderNameContainer.error = null
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
           }
-          false
         }
       }
     }

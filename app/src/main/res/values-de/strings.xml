@@ -396,6 +396,7 @@
   <string name="gpg_key_select_mandatory">Um fortzufahren, muss ein PGP-Schlüssel ausgewählt werden.</string>
   <string name="folder_creation_err_file_exists">Dateiname bereits vergeben</string>
   <string name="folder_creation_err_folder_exists">Ein Ordner mit diesem Namen existiert bereits.</string>
+  <string name="folder_creation_err_name_in_use">Name bereits vergeben</string>
 
   <!-- Onboarding flow -->
   <string name="let_s_go">Los geht’s</string>

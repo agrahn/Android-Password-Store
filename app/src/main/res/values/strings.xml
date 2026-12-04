@@ -399,6 +399,7 @@
   <string name="gpg_key_select_mandatory">Selecting a PGP key is necessary to proceed</string>
   <string name="folder_creation_err_file_exists">A file by that name already exists</string>
   <string name="folder_creation_err_folder_exists">A folder by that name already exists</string>
+  <string name="folder_creation_err_name_in_use">Name already in use</string>
 
   <!-- Onboarding flow -->
   <string name="let_s_go">Let’s Go</string>
