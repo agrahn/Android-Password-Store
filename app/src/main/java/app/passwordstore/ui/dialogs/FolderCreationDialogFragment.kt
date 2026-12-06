@@ -6,6 +6,7 @@ package app.passwordstore.ui.dialogs
 
 import android.app.Dialog
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.appcompat.app.AlertDialog
@@ -30,16 +31,25 @@ class FolderCreationDialogFragment : DialogFragment() {
   private val binding by unsafeLazy { FolderDialogFragmentBinding.inflate(layoutInflater) }
   private lateinit var newFolder: File
 
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    isCancelable = false // disable tapping BACK / fragment cancel
+  }
+
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
     val builder = MaterialAlertDialogBuilder(requireContext())
-    builder.setTitle(R.string.title_create_folder)
     builder.setView(binding.root)
+    builder.setTitle(R.string.title_create_folder)
     builder.setPositiveButton(getString(R.string.button_create), null)
     builder.setNegativeButton(getString(R.string.dialog_cancel)) { _, _ -> dismiss() }
     binding.setGpgKey.isVisible = requireArguments().getBoolean(SET_GPG_KEY_EXTRA)
+
     val dialog = builder.create()
+    dialog.setCanceledOnTouchOutside(false)
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+
     dialog.setOnShowListener {
+      var nameLength = 0
       dialog.getButton(AlertDialog.BUTTON_POSITIVE).apply {
         isEnabled = false
         setOnClickListener {
@@ -48,8 +58,23 @@ class FolderCreationDialogFragment : DialogFragment() {
           )
         }
       }
-      binding.folderNameText.doOnTextChanged { s, _, _, _ ->
-        s?.let { dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = it.length > 0 }
+      binding.folderNameText.apply {
+        doOnTextChanged { s, _, _, _ ->
+          s?.let {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = it.length > 0
+            nameLength = it.length
+          }
+          binding.folderNameContainer.error = null
+        }
+        setOnKeyListener { _, keyCode, _ ->
+          if (keyCode == KeyEvent.KEYCODE_ENTER && nameLength > 0) {
+            createDirectory(
+              requireArguments().getString(CURRENT_DIR_EXTRA) ?: throw NullPointerException()
+            )
+            return@setOnKeyListener true // return true to consume Enter
+          }
+          false
+        }
       }
     }
     return dialog

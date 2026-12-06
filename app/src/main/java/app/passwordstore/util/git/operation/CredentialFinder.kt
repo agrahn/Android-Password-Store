@@ -5,6 +5,7 @@
 
 package app.passwordstore.util.git.operation
 
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
@@ -185,44 +186,60 @@ class CredentialFinder(
 
       if (isRetry) {
         binding.gitAuthPassphraseLayout.error = callingActivity.resources.getString(errorRes)
-        // Reset error when user starts entering a password
-        binding.gitAuthCredential.doOnTextChanged { _, _, _, _ ->
-          binding.gitAuthPassphraseLayout.error = null
-        }
       }
+
+      fun positiveButtonAction() {
+        val passphrase =
+          binding.gitAuthCredential.text?.let { CharArray(it.length) { i -> it[i] } }
+            ?: charArrayOf()
+        rememberPassphrase = binding.gitAuthRememberCredential.isChecked
+        /* non-PGP authentication (server passwd, imported ssh key):
+         * we need to update cached passphrase on every attempt as we cannot verify correctness here */
+        if (rememberPassphrase && passphrase.isNotEmpty() && SshKey.pgpLongKeyId == 0L) {
+          AESEncryption.encrypt(passphrase, keyType = KeyType.PERSISTENT)?.let { encrypted ->
+            gitSecrets.edit { putString(credentialPref, String(encrypted)) }
+          }
+        }
+        cont.resume(passphrase)
+      }
+
+      // Reset error when user starts entering a password
+      binding.gitAuthCredential.doOnTextChanged { _, _, _, _ ->
+        binding.gitAuthPassphraseLayout.error = null
+      }
+
       val message =
         callingActivity.resources.getString(messageRes) +
           if (SshKey.pgpLongKeyId != 0L)
             "\n${callingActivity.resources.getString(R.string.pgp_id_label, repository.getEmailFromKeyId(KeyId(SshKey.pgpLongKeyId)))}"
           else ""
-      MaterialAlertDialogBuilder(callingActivity)
-        .run {
+
+      val dialog =
+        MaterialAlertDialogBuilder(callingActivity).run {
           setTitle(R.string.passphrase_dialog_title)
           setMessage(message)
           setView(binding.root)
-          setPositiveButton(R.string.dialog_ok) { _, _ ->
-            val passphrase =
-              binding.gitAuthCredential.text?.let { CharArray(it.length) { i -> it[i] } }
-                ?: charArrayOf()
-            rememberPassphrase = binding.gitAuthRememberCredential.isChecked
-            /* non-PGP authentication (server passwd, imported ssh key):
-             * we need to update cached passphrase on every attempt as we cannot verify correctness here */
-            if (rememberPassphrase && passphrase.isNotEmpty() && SshKey.pgpLongKeyId == 0L) {
-              AESEncryption.encrypt(passphrase, keyType = KeyType.PERSISTENT)?.let { encrypted ->
-                gitSecrets.edit { putString(credentialPref, String(encrypted)) }
-              }
-            }
-            cont.resume(passphrase)
-          }
+          setPositiveButton(R.string.dialog_ok) { _, _ -> positiveButtonAction() }
           setCancelable(false)
           setNegativeButton(R.string.dialog_cancel) { _, _ -> cont.resume(null) }
           setOnDismissListener { binding.gitAuthCredential.text?.clear() }
           create()
         }
-        .run {
-          window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-          show()
+
+      // Confirm dialog when pressing Enter on the keyboard
+      binding.gitAuthCredential.setOnKeyListener { _, keyCode, keyEvent ->
+        if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
+          positiveButtonAction()
+          dialog.dismiss()
+          return@setOnKeyListener true // consume keyEvent (= not display Enter)
         }
+        false // not consume = show entered key
+      }
+
+      dialog.run {
+        window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        show()
+      }
     } else {
       cont.resume(cachedPassphrase)
     }
