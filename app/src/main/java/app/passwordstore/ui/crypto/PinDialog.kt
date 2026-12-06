@@ -39,20 +39,21 @@ class PinDialog : DialogFragment() {
     var descriptionText = requireArguments().getString(DESCRIPTION_TEXT_EXTRA)
     binding.descriptionText.setText(descriptionText)
 
-    builder.setPositiveButton(android.R.string.ok) { _, _ -> setPinAndDismiss() }
+    builder.setPositiveButton(android.R.string.ok, null)
     builder.setNegativeButton(R.string.dialog_cancel) { d, _ -> d.cancel() }
 
     val dialog = builder.create()
-
     dialog.setCanceledOnTouchOutside(false)
-
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
     dialog.setOnShowListener {
       var pinLength = 0
       if (isError) {
         binding.pinField.error = getString(R.string.pin_entry_wrong_input)
       }
-      dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+      dialog.getButton(AlertDialog.BUTTON_POSITIVE).apply {
+        isEnabled = false
+        setOnClickListener { setPinAndDismiss() }
+      }
       binding.pinEditText.apply {
         doOnTextChanged { s, _, _, _ ->
           s?.let {
@@ -66,7 +67,7 @@ class PinDialog : DialogFragment() {
             setPinAndDismiss()
             return@setOnKeyListener true // return true to consume Enter
           }
-          keyCode == KeyEvent.KEYCODE_BACK // return true to consume Back
+          false
         }
       }
     }

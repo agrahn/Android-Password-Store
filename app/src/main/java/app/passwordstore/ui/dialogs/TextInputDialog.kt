@@ -8,6 +8,7 @@ package app.passwordstore.ui.dialogs
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.DialogFragment
@@ -56,7 +57,20 @@ class TextInputDialog : DialogFragment() {
       if (isError) {
         binding.textInputLayout.error = getString(R.string.pin_entry_wrong_input)
       }
-      binding.editText.doOnTextChanged { _, _, _, _ -> binding.textInputLayout.error = null }
+      binding.editText.apply {
+        doOnTextChanged { _, _, _, _ -> binding.textInputLayout.error = null }
+        setOnKeyListener { _, keyCode, _ ->
+          if (keyCode == KeyEvent.KEYCODE_ENTER) {
+            setFragmentResult(
+              REQUEST_KEY,
+              Bundle().also { it.putString(BUNDLE_KEY_TEXT, binding.editText.text?.toString()) },
+            )
+            dismissAllowingStateLoss()
+            return@setOnKeyListener true // return true to consume Enter
+          }
+          false
+        }
+      }
     }
     dialog.window?.setFlags(
       WindowManager.LayoutParams.FLAG_SECURE,
