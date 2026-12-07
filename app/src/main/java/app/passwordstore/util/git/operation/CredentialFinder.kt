@@ -29,6 +29,7 @@ import app.passwordstore.util.settings.PreferenceKeys
 import com.github.michaelbull.result.get
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.security.KeyPair
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
@@ -137,6 +138,12 @@ class CredentialFinder(
     @StringRes val rememberRes: Int
     @StringRes val errorRes: Int
 
+    val resumed = AtomicBoolean(false)
+    fun resumeOnce(value: CharArray?) {
+      // prevents multiple resume which would throw
+      if (resumed.compareAndSet(false, true)) cont.resume(value)
+    }
+
     when (authMode) {
       AuthMode.SshKey -> {
         messageRes = R.string.passphrase_dialog_text
@@ -200,7 +207,7 @@ class CredentialFinder(
             gitSecrets.edit { putString(credentialPref, String(encrypted)) }
           }
         }
-        cont.resume(passphrase)
+        resumeOnce(passphrase)
       }
 
       // Reset error when user starts entering a password
@@ -221,17 +228,17 @@ class CredentialFinder(
           setView(binding.root)
           setPositiveButton(R.string.dialog_ok) { _, _ -> positiveButtonAction() }
           setCancelable(false)
-          setNegativeButton(R.string.dialog_cancel) { _, _ -> cont.resume(null) }
+          setNegativeButton(R.string.dialog_cancel) { _, _ -> resumeOnce(null) }
           setOnDismissListener { binding.gitAuthCredential.text?.clear() }
           create()
         }
 
       // Confirm dialog when pressing Enter on the keyboard
-      binding.gitAuthCredential.setOnKeyListener { _, keyCode, keyEvent ->
-        if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
+      binding.gitAuthCredential.setOnKeyListener { _, keyCode, _ ->
+        if (keyCode == KeyEvent.KEYCODE_ENTER) {
           positiveButtonAction()
           dialog.dismiss()
-          return@setOnKeyListener true // consume keyEvent (= not display Enter)
+          return@setOnKeyListener true // consume key event (= not display Enter)
         }
         false // not consume = show entered key
       }
@@ -241,7 +248,7 @@ class CredentialFinder(
         show()
       }
     } else {
-      cont.resume(cachedPassphrase)
+      resumeOnce(cachedPassphrase)
     }
   }
 
@@ -249,6 +256,11 @@ class CredentialFinder(
     cont: Continuation<CharArray?>,
     passEncrypted: CharArray?,
   ) {
+    val resumed = AtomicBoolean(false)
+    fun resumeOnce(value: CharArray?) {
+      if (resumed.compareAndSet(false, true)) cont.resume(value)
+    }
+
     if (
       BiometricAuthenticator.canAuthenticate(callingActivity, allowPin = true) &&
         AESEncryption.isHardwareBacked(KeyType.PERSISTENT_WITH_PIN)
@@ -261,17 +273,17 @@ class CredentialFinder(
         ) { result ->
           if (result is BiometricResult.Success) {
             val pass = AESEncryption.decrypt(passEncrypted, keyType = KeyType.PERSISTENT_WITH_PIN)
-            cont.resume(pass)
+            resumeOnce(pass)
           } else if (result !is BiometricResult.Retry) {
-            cont.resume(null)
+            resumeOnce(null)
           }
         }
-      else cont.resume(null)
+      else resumeOnce(null)
     else {
       rememberPassphraseVisible = View.GONE
       rememberPassphrase = false
       gitSecrets.edit { remove(PreferenceKeys.SSH_KEY_LOCAL_PASSPHRASE) }
-      cont.resume(null)
+      resumeOnce(null)
     }
   }
 
@@ -279,6 +291,11 @@ class CredentialFinder(
     cont: Continuation<Unit?>,
     passphrase: CharArray,
   ) {
+    val resumed = AtomicBoolean(false)
+    fun resumeOnce() {
+      if (resumed.compareAndSet(false, true)) cont.resume(null)
+    }
+
     if (
       BiometricAuthenticator.canAuthenticate(callingActivity, allowPin = true) &&
         AESEncryption.isHardwareBacked(KeyType.PERSISTENT_WITH_PIN)
@@ -297,8 +314,8 @@ class CredentialFinder(
             )
           }
         }
-        if (result !is BiometricResult.Retry) cont.resume(null)
+        if (result !is BiometricResult.Retry) resumeOnce()
       }
-    else cont.resume(null)
+    else resumeOnce()
   }
 }

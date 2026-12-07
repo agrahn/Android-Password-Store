@@ -151,7 +151,8 @@ public class PGPKeyManager @Inject constructor(filesDir: String) :
                 // see `info gnupg` -> Specify a User ID
                 id.email == it.getUserId() || // match full user ID
                   id.email == PGPIdentifier.splitUserId(it.getUserId()) || // match full e-mail
-                  id.email.first() == '@' && // partial match on e-mail
+                  id.email.firstOrNull() == '@' && // partial match on e-mail
+                    id.email.length > 1 &&
                     PGPIdentifier.splitUserId(it.getUserId())
                       ?.contains(id.email.substring(1), ignoreCase = true) ?: false ||
                   it
