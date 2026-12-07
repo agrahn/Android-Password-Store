@@ -25,6 +25,7 @@ import java.io.OutputStream
 import java.security.PublicKey
 import java.util.Collections
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.runBlocking
@@ -106,6 +107,12 @@ private fun makeTofuHostKeyVerifier(
         val hostKeyTrusted =
           runBlocking(dispatcherProvider.main()) {
             suspendCoroutine { cont ->
+              val resumed = AtomicBoolean(false)
+              fun resumeOnce(value: Boolean) {
+                // prevents multiple resume which would throw
+                if (resumed.compareAndSet(false, true)) cont.resume(value)
+              }
+
               val title =
                 callingActivity.resources.getString(
                   R.string.git_server_hostkey_dialog_title,
@@ -125,10 +132,10 @@ private fun makeTofuHostKeyVerifier(
                   logcat(SshjSessionFactory::class.java.simpleName) {
                     "Trusting host key after approval by user: $hostKeyEntryNoPadding"
                   }
-                  cont.resume(true)
+                  resumeOnce(true)
                 }
                 .setNegativeButton(R.string.git_server_hostkey_dialog_abort) { _, _ ->
-                  cont.resume(false)
+                  resumeOnce(false)
                 }
                 .show()
             }
