@@ -1,4 +1,4 @@
-149296
+149962
 119
 *.001.test.code-builder-stg.platform.salesforce.com
 *.0e.vc
@@ -170,6 +170,7 @@
 *.frusky.de
 *.futurecms.at
 *.gateway.dev
+*.hercules.cloud
 *.host.cloud
 *.hosted.app
 *.hosting.myjino.ru
@@ -192,7 +193,9 @@
 *.lcl.dev
 *.lclstage.dev
 *.linodeobjects.com
+*.litng.ai
 *.localto.net
+*.loop32.app
 *.lutrausercontent.com
 *.magentosite.cloud
 *.me-central-1.airflow.amazonaws.com
@@ -269,6 +272,7 @@
 *.stg.dev
 *.stgstage.dev
 *.stolos.io
+*.strw.app
 *.svc.firenet.ch
 *.sys.qcx.io
 *.teams.replit.dev
@@ -317,6 +321,7 @@
 *.wf.crm.dev
 *.xenonconnect.de
 *.xmit.co
+*.xver.run
 *.yokohama.jp
 *.zerops.app
 *.zerops.zone
@@ -350,6 +355,7 @@
 180r.com
 1cooldns.com
 1kapp.com
+1sol.pk
 2-d.jp
 2.azurestaticapps.net
 2.bg
@@ -394,6 +400,7 @@ aarborte.no
 aarp
 ab.ca
 abashiri.hokkaido.jp
+abasthan.app
 abb
 abbott
 abbvie
@@ -734,6 +741,7 @@ apartments
 api.br
 api.gov.uk
 api.lp.dev
+api.myxclade.com
 apigee.io
 app
 app-ionos.space
@@ -746,8 +754,11 @@ appchizi.com
 appengine.flow.ch
 apple
 applinzi.com
+applippli.site
 apps-1and1.com
 apps-1and1.net
+apps.aos.qa.quanticxusercontent.com
+apps.aos.quanticxusercontent.com
 apps.devs.ai
 apps.fbsbx.com
 apps.lair.io
@@ -797,6 +808,7 @@ art.pl
 art.sn
 arte
 arte.bo
+artifen.site
 arts.nf
 arts.ro
 arts.ve
@@ -1091,6 +1103,7 @@ bauhaus
 bayern
 bb
 bbc
+bbroot.com
 bbs.tr
 bbt
 bbva
@@ -1160,6 +1173,7 @@ bieszczady.pl
 bievat.no
 bievát.no
 bifuka.hokkaido.jp
+bigscoots-staging.com
 bihar.in
 bihoro.hokkaido.jp
 bike
@@ -1276,6 +1290,7 @@ bosch
 bostik
 boston
 bot
+bot.cd
 botda.sh
 botdash.app
 botdash.dev
@@ -1301,6 +1316,7 @@ br
 br.com
 br.it
 bradesco
+brainerce.app
 brand.se
 brasilia.me
 brave.app
@@ -1379,6 +1395,8 @@ bærum.no
 bø.nordland.no
 bø.telemark.no
 bømlo.no
+c-om.kr
+c-om.us
 c.bg
 c.cdn77.org
 c.se
@@ -1426,6 +1444,7 @@ canadacentral-01.azurewebsites.net
 canadaeast-01.azurewebsites.net
 candypop.jp
 canon
+cans.page
 cantho.vn
 canva-apps.cn
 canva-apps.com
@@ -2255,6 +2274,7 @@ dielddanuorri.no
 dienbien.vn
 diet
 digick.jp
+digicompute.dev
 digital
 direct
 direct.quickconnect.cn
@@ -2340,6 +2360,8 @@ dp.ua
 dpdns.org
 dr.in
 dr.tr
+draftbit.dev
+draftbit.page
 drammen.no
 drangedal.no
 drayddns.com
@@ -2378,6 +2400,7 @@ dyn.addr.tools
 dyn.cosidns.de
 dyn.ddnss.de
 dyn.home-webserver.de
+dyn.ninja
 dyn.now
 dynalias.com
 dynalias.net
@@ -2467,6 +2490,8 @@ edgekey.net
 edgestack.me
 edgesuite-staging.net
 edgesuite.net
+editor-canvas-dev.weweb.app
+editor-canvas.weweb.app
 editorx.io
 edogawa.tokyo.jp
 edu
@@ -2630,6 +2655,7 @@ elasticbeanstalk.com
 elblag.pl
 elementor.cloud
 elementor.cool
+elf.site
 eliv-api.kr
 eliv-cdn.kr
 eliv-dns.kr
@@ -2940,6 +2966,7 @@ fermo.it
 ferrara.it
 ferrari
 ferrero
+ferrite.run
 feste-ip.net
 fet.no
 fetsund.no
@@ -3025,6 +3052,7 @@ flt.cloud.muni.cz
 flutterflow.app
 fly
 fly.dev
+flypod.page
 flå.no
 fm
 fm.br
@@ -3068,6 +3096,7 @@ forumz.info
 fosnes.no
 fot.br
 fot.ec
+foundable.app
 foundation
 fox
 foz.br
@@ -3086,6 +3115,7 @@ framer.photos
 framer.website
 framer.wiki
 framercanvas.com
+framersandbox.com
 frana.no
 francecentral-01.azurewebsites.net
 francesouth-01.azurewebsites.net
@@ -3118,6 +3148,7 @@ friulivenezia-giulia.it
 friuliveneziagiulia.it
 friulivgiulia.it
 frl
+frmr.app
 frogans
 frogn.no
 froland.no
@@ -3827,7 +3858,6 @@ hemsedal.no
 hepforge.org
 her.jp
 herad.no
-hercules-app.com
 hercules-dev.com
 here
 here-for-more.info
@@ -3851,6 +3881,7 @@ hidaka.hokkaido.jp
 hidaka.kochi.jp
 hidaka.saitama.jp
 hidaka.wakayama.jp
+hidns.cc
 hidns.co
 hidns.vip
 higashi.fukuoka.jp
@@ -4027,6 +4058,7 @@ hs.kr
 hsbc
 hstgr.cloud
 ht
+html2site.com
 httpbin.org
 hu
 hu.eu.org
@@ -4836,6 +4868,7 @@ keyword-on.net
 kfh
 kg
 kg.kr
+kgdrop.com
 kh
 kh.ua
 khakassia.su
@@ -5126,6 +5159,7 @@ kárášjohka.no
 kåfjord.no
 l-o-g-i-n.de
 l.bg
+l.cd
 l.se
 la
 la-spezia.it
@@ -5308,6 +5342,7 @@ lidl
 lier.no
 lierne.no
 life
+lifedb.host
 lifeinsurance
 lifestyle
 lig.it
@@ -6063,6 +6098,7 @@ mysecuritycamera.net
 mysecuritycamera.org
 myshopblocks.com
 myshopify.com
+mysoftr.app
 myspreadshop.at
 myspreadshop.be
 myspreadshop.ca
@@ -6090,6 +6126,7 @@ mytis.ru
 mytuleap.com
 myvnc.com
 mywire.org
+myxclade.com
 mz
 málatvuopmi.no
 mátta-várjjat.no
@@ -6190,6 +6227,7 @@ nanjo.okinawa.jp
 nankoku.kochi.jp
 nanmoku.gunma.jp
 nannestad.no
+nanou.page
 nanporo.hokkaido.jp
 nantan.kyoto.jp
 nanto.toyama.jp
@@ -7184,6 +7222,7 @@ pc.it
 pc.pl
 pccw
 pd.it
+pdaspace.cz
 pdns.page
 pe
 pe.ca
@@ -7362,6 +7401,7 @@ presse.ml
 preview.csb.app
 preview.emergentagent.com
 preview.site
+preview.vekrunapp.com
 prg1-zerops.zone
 pri.ee
 prime
@@ -7393,6 +7433,7 @@ prod
 prod.enter.pro
 prod.page
 production.aero
+production.weweb.app
 productions
 prof
 prof.ec
@@ -8550,6 +8591,7 @@ skr.jp
 sky
 skydiving.aero
 skype
+skyscribe.site
 skánit.no
 skånland.no
 sl
@@ -8698,6 +8740,7 @@ stackit.zone
 stada
 stage.nodeart.io
 staging.expo.app
+staging.weweb.app
 staging.wordsmithmcpcontent.com
 stalowa-wola.pl
 stange.no
@@ -8754,7 +8797,6 @@ stream
 streamlit.app
 streamlitapp.com
 stripper.jp
-strw.app
 stryn.no
 student.aero
 studio
@@ -8803,6 +8845,7 @@ subsc-pay.net
 subscribepage.io
 sucks
 sud-sardegna.it
+suddn.page
 sudsardegna.it
 sue.fukuoka.jp
 suedtirol.it
@@ -9070,6 +9113,7 @@ theshop.jp
 theworkpc.com
 thick.jp
 thingdustdata.com
+threadedstack.dev
 thruhere.net
 thuathienhue.vn
 tiaa
@@ -9753,6 +9797,7 @@ virtualserver.io
 virtualuser.de
 visa
 vision
+visordeploy.com
 vistablog.ir
 viterbo.it
 viva
@@ -10209,6 +10254,7 @@ zhitomir.ua
 zhytomyr.ua
 zicp.fun
 zip
+zite.so
 zj.cn
 zlg.br
 zm
@@ -10222,6 +10268,7 @@ zt.ua
 zuerich
 zushi.kanagawa.jp
 zw
+zzo.kr
 ákŋoluokta.no
 álaheadju.no
 áltá.no
