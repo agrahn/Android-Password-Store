@@ -14,9 +14,9 @@
   <string name="app_name" translatable="false">Password Store</string>
 
   <string name="action_settings">Settings</string>
-  <string name="dialog_delete_title">Directory already exists</string>
+  <string name="dialog_delete_title">Folder already exists</string>
   <string name="dialog_delete_msg">Do you really want to delete the local password repository?\n\n%1$s</string>
-  <string name="dialog_delete">Delete directory</string>
+  <string name="dialog_delete">Delete folder</string>
   <string name="dialog_do_not_delete">Abort</string>
   <string name="title_activity_git_remote">Remote repository</string>
   <string name="title_activity_git_config">Git configuration</string>
@@ -131,7 +131,7 @@
   <string name="ssh_key_error_dialog_title">Key import error</string>
   <string name="ssh_key_error_dialog_text">Message : \n</string>
   <string name="pref_recursive_filter_title">Recursive filtering</string>
-  <string name="pref_recursive_filter_summary">Recursively find passwords of the current directory.</string>
+  <string name="pref_recursive_filter_summary">Recursively find passwords within the current folder.</string>
   <string name="pref_directory_structure">Password file organisation</string>
   <string name="pref_sort_order_title">Password sort order</string>
   <string name="pref_folder_first_sort_order">Folders first</string>
@@ -148,16 +148,16 @@
   <string name="prefs_external_repository_title">External repository</string>
   <string name="prefs_external_repository_summary">The password repository is located in a shared folder that other apps can also access.</string>
   <string name="prefs_export_passwords_title">Export repository</string>
-  <string name="prefs_export_passwords_summary">Exports the password repository to an external directory.</string>
+  <string name="prefs_export_passwords_summary">Exports the password repository to an external folder.</string>
   <string name="prefs_export_passwords_dialog_title">Exporting passwords</string>
   <string name="prefs_export_passwords_dialog_message">Please wait…</string>
   <string name="prefs_import_passwords_title">Import repository</string>
-  <string name="prefs_import_passwords_summary">Imports a password repository from an external directory.</string>
+  <string name="prefs_import_passwords_summary">Imports a password repository from an external folder.</string>
   <string name="prefs_import_passwords_dialog_title">Importing passwords</string>
   <string name="prefs_repo_not_empty_dialog_title">Local repository not empty</string>
   <string name="prefs_repo_not_empty_dialog_summary">The local password repository must be deleted first.</string>
-  <string name="prefs_repo_invalid_source_dialog_title">Source directory unusable</string>
-  <string name="prefs_repo_invalid_source_dialog_summary">The source directory does not appear to be a valid Git repository: missing .git folder.</string>
+  <string name="prefs_repo_invalid_source_dialog_title">Source folder unusable</string>
+  <string name="prefs_repo_invalid_source_dialog_summary">The source folder does not appear to be a valid Git repository: missing .git folder.</string>
   <string name="pref_rebase_on_pull_title">Rebase on pull</string>
   <string name="pref_rebase_on_pull_summary">When pulling or syncing, create a merge commit with upstream changes.</string>
   <string name="pref_rebase_on_pull_summary_on">When pulling or syncing, rebase local commits on the top of the remote repository’s history. (Recommended)</string>
@@ -293,8 +293,7 @@
   <string name="pref_show_hidden_summary">Include non-password files and directories in the password list.</string>
   <string name="title_create_folder">Create folder</string>
   <string name="title_rename_folder">Rename folder</string>
-  <string name="message_category_error_empty_field">Category name can’t be empty.</string>
-  <string name="message_category_error_category_exists">Category name already exists.</string>
+  <string name="message_category_error_empty_field">Folder name cannot be empty.</string>
   <string name="message_error_destination_outside_repo">Destination must be within the repository.</string>
   <string name="message_rename_folder">Enter destination for %1$s</string>
   <string name="button_create">Create</string>
@@ -358,11 +357,11 @@
   <string name="empty_gpg_id">Found .gpg-id, but it is empty.</string>
   <string name="missing_gpg_id">No .gpg-id could be found.</string>
   <string name="short_gpg_id">Found .gpg-id, but it contains a short hex ID, which is not supported.</string>
-  <string name="invalid_filename_text">The file name must not contain ‘/’, set directory above.</string>
-  <string name="invalid_name_text">The name must not contain ‘/’, set directory above.</string>
+  <string name="invalid_filename_text">The file name must not contain ‘/’, set destination folder above.</string>
+  <string name="invalid_name_text">The name must not contain ‘/’, set destination folder above.</string>
   <string name="invalid_username_text">The username must not contain ‘/’.</string>
-  <string name="directory_hint">Directory</string>
-  <string name="new_folder_set_gpg_key">Set PGP key for directory</string>
+  <string name="directory_hint">Folder</string>
+  <string name="new_folder_set_gpg_key">Set PGP key for folder</string>
 
   <!-- Password decryption failure -->
   <string name="password_decryption_no_decryption_key">Decryption failed. No suitable decryption key found</string>
@@ -541,7 +540,7 @@
   <string name="passkey_authentication_error_title">Passkey authentication failure</string>
   <string name="passkey_biometric_auth_missing_error">A screen lock must be set up to create a passkey. Check your device settings.</string>
   <string name="passkey_parse_error_message">Failed to parse\n\n%1$s\n\nThe file does not appear to contain valid passkey data.</string>
-  <string name="passkey_mismatch_error_message">The passkey data in file\n\n%1$s\n\ndoes not match the file and directory names.</string>
+  <string name="passkey_mismatch_error_message">The passkey data in file\n\n%1$s\n\ndoes not match the file and folder names.</string>
   <string name="passkey_authentication_error_message">Authentication failed for the following reason:\n\n%1$s</string>
   <string name="passkey_request_error_message">No authentication request received from relying party</string>
 

@@ -4,6 +4,9 @@
  */
 package app.passwordstore.ui.passwords
 
+import androidx.core.widget.doOnTextChanged
+import androidx.appcompat.app.AlertDialog
+import android.view.LayoutInflater
 import android.content.ComponentName
 import android.content.Intent
 import android.content.SharedPreferences
@@ -28,6 +31,7 @@ import app.passwordstore.R
 import app.passwordstore.data.password.PasswordItem
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.databinding.ActivityPwdstoreBinding
+import app.passwordstore.databinding.FolderDialogFragmentBinding
 import app.passwordstore.injection.prefs.CredentialUsernames
 import app.passwordstore.injection.prefs.PasswordHistory
 import app.passwordstore.ui.crypto.BasePGPActivity
@@ -533,9 +537,9 @@ class PasswordStore : BaseGitActivity() {
   }
 
   enum class CategoryRenameError(val resource: Int) {
-    None(0),
-    EmptyField(R.string.message_category_error_empty_field),
-    CategoryExists(R.string.message_category_error_category_exists),
+    None(0),  
+    FolderExists(R.string.folder_creation_err_folder_exists),
+    FileExists(R.string.folder_creation_err_file_exists),
     DestinationOutsideRepo(R.string.message_error_destination_outside_repo),
   }
 
@@ -555,59 +559,87 @@ class PasswordStore : BaseGitActivity() {
     oldCategory: PasswordItem,
     error: CategoryRenameError = CategoryRenameError.None,
   ) {
-    val view = layoutInflater.inflate(R.layout.folder_dialog_fragment, null)
-    val newCategoryEditText = view.findViewById<TextInputEditText>(R.id.folder_name_text)
-    val folderNameViewContainer = view.findViewById<TextInputLayout>(R.id.folder_name_container)
-
-    if (error != CategoryRenameError.None) {
-      folderNameViewContainer.error = getString(error.resource)
-    }
+    val binding = FolderDialogFragmentBinding.inflate(LayoutInflater.from(this))
 
     val dialog =
       MaterialAlertDialogBuilder(this)
         .setTitle(R.string.title_rename_folder)
-        .setView(view)
         .setMessage(getString(R.string.message_rename_folder, oldCategory.name))
-        .setPositiveButton(R.string.dialog_ok) { _, _ ->
-          val newCategory = File("${oldCategory.file.parent}/${newCategoryEditText.text}")
-          when {
-            !newCategory.isInsideRepository() ->
-              renameCategory(oldCategory, CategoryRenameError.DestinationOutsideRepo)
-            newCategoryEditText.text.isNullOrBlank() ->
-              renameCategory(oldCategory, CategoryRenameError.EmptyField)
-            newCategory.exists() -> renameCategory(oldCategory, CategoryRenameError.CategoryExists)
-            else ->
-              lifecycleScope.launch(dispatcherProvider.io()) {
-                moveFile(oldCategory.file, newCategory)
-
-                // associate the new category with the last category's timestamp in
-                // history
-                val timestamp = passwordHistory.getString(oldCategory.file.absolutePath.base64())
-                if (timestamp != null) {
-                  passwordHistory.edit {
-                    remove(oldCategory.file.absolutePath.base64())
-                    putString(newCategory.absolutePath.base64(), timestamp)
-                  }
-                }
-
-                withContext(dispatcherProvider.main()) {
-                  commitChange(
-                    getString(
-                      R.string.git_commit_move_text,
-                      oldCategory.name,
-                      newCategory.name,
-                    )
-                  )
-                  updateFabSync()
-                }
-
-                refreshPasswordList()
-              }
-          }
-        }
+        .setView(binding.root)
+        .setPositiveButton(R.string.dialog_ok, null)
         .setNegativeButton(R.string.dialog_cancel, null)
         .create()
 
+    fun rename () {
+      val destName = binding.folderNameText.text?.toString()?.trim('/')
+      if(destName.isNullOrEmpty()) return@rename
+
+      val dest = File(destName)
+
+      val newCategory = if(dest.isAbsolute()) {
+          oldCategory.file.parentFile?.resolve(dest) ?: return@rename
+      } else {
+          PasswordRepository.getRepositoryDirectory().resolve(destName.trimStart('/'))
+      }
+
+      val error = when {
+        !newCategory.isInsideRepository() -> CategoryRenameError.DestinationOutsideRepo
+        newCategory.isDirectory() -> CategoryRenameError.FolderExists
+        newCategory.exists() -> CategoryRenameError.FileExists
+        else -> CategoryRenameError.None
+      }  
+
+      if (error != CategoryRenameError.None) {
+        binding.folderNameContainer.error = getString(error.resource)
+      } else {
+        lifecycleScope.launch(dispatcherProvider.io()) {
+          moveFile(oldCategory.file, newCategory)
+
+          // associate the new category with the last category's timestamp in
+          // history
+          val timestamp = passwordHistory.getString(oldCategory.file.absolutePath.base64())
+          if (timestamp != null) {
+            passwordHistory.edit {
+              remove(oldCategory.file.absolutePath.base64())
+              putString(newCategory.absolutePath.base64(), timestamp)
+            }
+          }
+
+          commitChange(
+            getString(
+              R.string.git_commit_move_text,
+              oldCategory.name,
+              newCategory.name,
+            )
+          )
+
+          withContext(dispatcherProvider.main()) {
+            updateFabSync()
+            refreshPasswordList()
+            dialog.dismiss()
+          }
+        }
+      }  
+    }
+
+    dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+    dialog.setOnShowListener {
+      var nameLength = 0
+      dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { rename() }
+      binding.folderNameText.apply {
+        doOnTextChanged { s, _, _, _ ->
+          s?.let { nameLength = it.length }
+          binding.folderNameContainer.error = null
+        }
+        setOnKeyListener { _, keyCode, _ ->
+          if (keyCode == KeyEvent.KEYCODE_ENTER && nameLength > 0) {
+            rename()
+            return@setOnKeyListener true // return true to consume Enter
+          }
+          false
+        }
+      }
+    }
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
     dialog.show()
   }
