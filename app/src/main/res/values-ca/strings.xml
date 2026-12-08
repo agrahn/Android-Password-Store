@@ -212,8 +212,6 @@
     <string name="pref_show_hidden_summary">Inclou fitxers i directoris que no siguin de contrasenyes a la llista de contrasenyes</string>
     <string name="title_create_folder">Crea una carpeta</string>
     <string name="title_rename_folder">Renombra una carpeta</string>
-    <string name="message_category_error_empty_field">El nom de la categoria no pot estar buit</string>
-    <string name="message_category_error_category_exists">La categoria ja existeix</string>
     <string name="message_error_destination_outside_repo">El destí ha d\'estar dins del repositori</string>
     <string name="message_rename_folder">Introduïu la destinació per %1$s</string>
     <string name="button_create">Crea</string>

@@ -4,14 +4,12 @@
  */
 package app.passwordstore.ui.passwords
 
-import androidx.core.widget.doOnTextChanged
-import androidx.appcompat.app.AlertDialog
-import android.view.LayoutInflater
 import android.content.ComponentName
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MenuItem.OnActionExpandListener
@@ -19,10 +17,12 @@ import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.SearchView.OnQueryTextListener
 import androidx.core.content.edit
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import androidx.lifecycle.flowWithLifecycle
@@ -63,8 +63,6 @@ import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.runCatching
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import java.lang.Character.UnicodeBlock
@@ -537,7 +535,7 @@ class PasswordStore : BaseGitActivity() {
   }
 
   enum class CategoryRenameError(val resource: Int) {
-    None(0),  
+    None(0),
     FolderExists(R.string.folder_creation_err_folder_exists),
     FileExists(R.string.folder_creation_err_file_exists),
     DestinationOutsideRepo(R.string.message_error_destination_outside_repo),
@@ -570,24 +568,26 @@ class PasswordStore : BaseGitActivity() {
         .setNegativeButton(R.string.dialog_cancel, null)
         .create()
 
-    fun rename () {
-      val destName = binding.folderNameText.text?.toString()?.trim('/')
-      if(destName.isNullOrEmpty()) return@rename
+    fun rename() {
+      val destName = binding.folderNameText.text?.toString()
+      if (destName.isNullOrEmpty() || destName.trim('/').isEmpty()) return@rename
 
       val dest = File(destName)
 
-      val newCategory = if(dest.isAbsolute()) {
+      val newCategory =
+        if (dest.isAbsolute()) {
           oldCategory.file.parentFile?.resolve(dest) ?: return@rename
-      } else {
+        } else {
           PasswordRepository.getRepositoryDirectory().resolve(destName.trimStart('/'))
-      }
+        }
 
-      val error = when {
-        !newCategory.isInsideRepository() -> CategoryRenameError.DestinationOutsideRepo
-        newCategory.isDirectory() -> CategoryRenameError.FolderExists
-        newCategory.exists() -> CategoryRenameError.FileExists
-        else -> CategoryRenameError.None
-      }  
+      val error =
+        when {
+          !newCategory.isInsideRepository() -> CategoryRenameError.DestinationOutsideRepo
+          newCategory.isDirectory() -> CategoryRenameError.FolderExists
+          newCategory.exists() -> CategoryRenameError.FileExists
+          else -> CategoryRenameError.None
+        }
 
       if (error != CategoryRenameError.None) {
         binding.folderNameContainer.error = getString(error.resource)
@@ -619,7 +619,7 @@ class PasswordStore : BaseGitActivity() {
             dialog.dismiss()
           }
         }
-      }  
+      }
     }
 
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)

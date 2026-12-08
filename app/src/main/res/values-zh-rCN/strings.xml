@@ -214,8 +214,6 @@
   <string name="pref_show_hidden_summary">在密码列表中包含非密码文件和目录</string>
   <string name="title_create_folder">清除目录</string>
   <string name="title_rename_folder">重命名目录</string>
-  <string name="message_category_error_empty_field">类别名称不能为空</string>
-  <string name="message_category_error_category_exists">类别名称已存在</string>
   <string name="message_error_destination_outside_repo">目标必须在存储库中</string>
   <string name="message_rename_folder">输入%1$s的目标</string>
   <string name="button_create">创建</string>

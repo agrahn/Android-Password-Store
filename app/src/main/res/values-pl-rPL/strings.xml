@@ -211,8 +211,6 @@
   <string name="pref_show_hidden_summary">Wyświetl pliki i katalogi bez haseł na liście haseł</string>
   <string name="title_create_folder">Utwórz katalog</string>
   <string name="title_rename_folder">Zmień nazwę katalogu</string>
-  <string name="message_category_error_empty_field">Nazwa kategorii nie może być pusta</string>
-  <string name="message_category_error_category_exists">Kategoria już istnieje</string>
   <string name="message_error_destination_outside_repo">Miejsce docelowe musi znajdować się w repozytorium</string>
   <string name="message_rename_folder">Wprowadź miejsce docelowe dla %1$s</string>
   <string name="button_create">Utwórz</string>

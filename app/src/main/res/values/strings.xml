@@ -293,7 +293,6 @@
   <string name="pref_show_hidden_summary">Include non-password files and directories in the password list.</string>
   <string name="title_create_folder">Create folder</string>
   <string name="title_rename_folder">Rename folder</string>
-  <string name="message_category_error_empty_field">Folder name cannot be empty.</string>
   <string name="message_error_destination_outside_repo">Destination must be within the repository.</string>
   <string name="message_rename_folder">Enter destination for %1$s</string>
   <string name="button_create">Create</string>

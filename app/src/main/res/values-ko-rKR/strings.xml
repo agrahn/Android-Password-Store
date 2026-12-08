@@ -211,8 +211,6 @@
   <string name="pref_show_hidden_summary">비밀번호 목록에 비밀번호가 아닌 파일 및 디렉터리를 포함하기</string>
   <string name="title_create_folder">폴더 생성</string>
   <string name="title_rename_folder">폴더 이름 변경</string>
-  <string name="message_category_error_empty_field">카테고리 이름은 비워 둘 수 없습니다</string>
-  <string name="message_category_error_category_exists">카테고리가 이미 있습니다</string>
   <string name="message_error_destination_outside_repo">대상은 리포지토리 내에 있어야 합니다</string>
   <string name="message_rename_folder">%1$s의 목적지 입력</string>
   <string name="button_create">생성</string>

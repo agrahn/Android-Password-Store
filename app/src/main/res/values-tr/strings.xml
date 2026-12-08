@@ -250,8 +250,6 @@
   <string name="pref_show_hidden_summary">Şifre olmayan dosyaları ve dizinleri şifre listesine dahil et</string>
   <string name="title_create_folder">Klasör oluştur</string>
   <string name="title_rename_folder">Klasörü yeniden adlandır</string>
-  <string name="message_category_error_empty_field">Kategori adı boş bırakılamaz</string>
-  <string name="message_category_error_category_exists">Kategori adı zaten mevcut</string>
   <string name="message_error_destination_outside_repo">Hedef, depo içinde olmalıdır</string>
   <string name="message_rename_folder">%1$s için hedefi girin</string>
   <string name="button_create">Oluştur</string>

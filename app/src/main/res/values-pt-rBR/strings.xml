@@ -213,8 +213,6 @@
   <string name="pref_show_hidden_summary">Incluir arquivos sem senha e diretórios na lista de senhas</string>
   <string name="title_create_folder">Criar pasta</string>
   <string name="title_rename_folder">Renomear pasta</string>
-  <string name="message_category_error_empty_field">O nome da categoria não pode ser vazio</string>
-  <string name="message_category_error_category_exists">Nome da categoria já existe</string>
   <string name="message_error_destination_outside_repo">O destino deve estar dentro do repositório</string>
   <string name="message_rename_folder">Insira o destino para %1$s</string>
   <string name="button_create">Criar</string>

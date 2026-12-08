@@ -266,8 +266,6 @@
   <string name="pref_show_hidden_summary">Incluir archivos y directorios sin contraseña en la lista de contraseñas</string>
   <string name="title_create_folder">Crear carpeta</string>
   <string name="title_rename_folder">Cambiar el nombre de la carpeta</string>
-  <string name="message_category_error_empty_field">El nombre de la categoría no puede estar vacío</string>
-  <string name="message_category_error_category_exists">El nombre de la categoría ya existe</string>
   <string name="message_error_destination_outside_repo">El destino debe estar dentro del repositorio</string>
   <string name="message_rename_folder">Introduzca el destino para %1$s</string>
   <string name="button_create">Crear</string>
