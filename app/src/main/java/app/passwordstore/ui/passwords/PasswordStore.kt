@@ -12,14 +12,16 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MenuItem.OnActionExpandListener
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.SearchView.OnQueryTextListener
 import androidx.core.content.edit
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import androidx.lifecycle.flowWithLifecycle
@@ -28,6 +30,7 @@ import app.passwordstore.R
 import app.passwordstore.data.password.PasswordItem
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.databinding.ActivityPwdstoreBinding
+import app.passwordstore.databinding.FolderDialogFragmentBinding
 import app.passwordstore.injection.prefs.CredentialUsernames
 import app.passwordstore.injection.prefs.PasswordHistory
 import app.passwordstore.ui.crypto.BasePGPActivity
@@ -37,7 +40,6 @@ import app.passwordstore.ui.dialogs.FolderCreationDialogFragment
 import app.passwordstore.ui.folderselect.SelectFolderActivity
 import app.passwordstore.ui.git.base.BaseGitActivity
 import app.passwordstore.ui.onboarding.activity.OnboardingActivity
-import app.passwordstore.ui.pgp.PGPKeyListActivity
 import app.passwordstore.ui.settings.SettingsActivity
 import app.passwordstore.util.autofill.AutofillMatcher
 import app.passwordstore.util.extensions.base64
@@ -49,6 +51,7 @@ import app.passwordstore.util.extensions.isInsideRepository
 import app.passwordstore.util.extensions.launchActivity
 import app.passwordstore.util.extensions.listFilesRecursively
 import app.passwordstore.util.extensions.sharedPrefs
+import app.passwordstore.util.extensions.substringBefore
 import app.passwordstore.util.extensions.viewBinding
 import app.passwordstore.util.settings.AuthMode
 import app.passwordstore.util.settings.PreferenceKeys
@@ -56,28 +59,47 @@ import app.passwordstore.util.shortcuts.ShortcutHandler
 import app.passwordstore.util.viewmodel.FilterMode
 import app.passwordstore.util.viewmodel.SearchableRepositoryViewModel
 import com.github.michaelbull.result.fold
+import com.github.michaelbull.result.getOrElse
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.runCatching
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
+import java.io.IOException
 import java.lang.Character.UnicodeBlock
-import java.nio.file.Paths
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import javax.inject.Inject
-import kotlin.io.path.nameWithoutExtension
+import kotlin.io.normalize
+import kotlin.io.path.createDirectories
+import kotlin.io.path.createParentDirectories
+import kotlin.io.path.deleteExisting
+import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
+import kotlin.io.path.isSameFileAs
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.moveTo
+import kotlin.io.path.name
+import kotlin.io.path.relativeTo
+import kotlin.io.resolveSibling
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import logcat.LogPriority.ERROR
 import logcat.LogPriority.INFO
+import logcat.asLog
 import logcat.logcat
 
 const val PASSWORD_FRAGMENT_TAG = "PasswordsList"
 
 @AndroidEntryPoint
 class PasswordStore : BaseGitActivity() {
+
+  private val repoPath: String
+    get() = PasswordRepository.getRepositoryDirectory().absolutePath
 
   @Inject @PasswordHistory lateinit var passwordHistory: SharedPreferences
   @Inject @CredentialUsernames lateinit var credentialUsernames: SharedPreferences
@@ -87,22 +109,6 @@ class PasswordStore : BaseGitActivity() {
 
   private val binding by viewBinding(ActivityPwdstoreBinding::inflate)
   private val model: SearchableRepositoryViewModel by viewModels()
-
-  private val gpgKeySelectAction =
-    registerForActivityResult(StartActivityForResult()) { result ->
-      if (result.resultCode == AppCompatActivity.RESULT_OK) {
-        val data = result.data ?: return@registerForActivityResult
-        val selectedKeyId =
-          data.getStringExtra(PGPKeyListActivity.EXTRA_SELECTED_KEY)
-            ?: return@registerForActivityResult
-        val gpgIdentifierFile = File(currentDir.absolutePath, ".gpg-id")
-        gpgIdentifierFile.writeText(selectedKeyId + "\n")
-        runBlocking {
-          commitChange(getString(R.string.git_commit_gpg_id, getString(R.string.app_name)))
-        }
-        refreshPasswordList()
-      }
-    }
 
   private val listRefreshAction =
     registerForActivityResult(StartActivityForResult()) { result ->
@@ -114,17 +120,17 @@ class PasswordStore : BaseGitActivity() {
   private val passwordMoveAction =
     registerForActivityResult(StartActivityForResult()) { result ->
       val intentData = result.data ?: return@registerForActivityResult
+
       val filesToMove =
         requireNotNull(intentData.getStringArrayExtra("Files")) {
           "'Files' intent extra must be set"
         }
-      val target =
+      val target = // target directory , i. e. the future parent directory of [filesToMove]
         File(
           requireNotNull(intentData.getStringExtra(SelectFolderActivity.SELECTED_FOLDER_PATH)) {
             "'SELECTED_FOLDER_PATH' intent extra must be set"
           }
         )
-      val repositoryPath = PasswordRepository.getRepositoryDirectory().absolutePath
       if (!target.isDirectory) {
         logcat(ERROR) { "Tried moving passwords to a non-existing folder." }
         return@registerForActivityResult
@@ -133,82 +139,152 @@ class PasswordStore : BaseGitActivity() {
       logcat { "Moving passwords to ${intentData.getStringExtra("SELECTED_FOLDER_PATH")}" }
       logcat { filesToMove.joinToString(", ") }
 
+      var abortAction = false
+      val movedFiles = mutableListOf<File>()
+      val movedRelativePathsMap = mutableMapOf<String, String>()
+
       lifecycleScope.launch(dispatcherProvider.io()) {
-        for (file in filesToMove) {
-          val source = File(file)
+        val filesToMoveIterator = filesToMove.iterator()
+        while (filesToMoveIterator.hasNext()) {
+          val source = File(filesToMoveIterator.next())
           if (!source.exists()) {
             logcat(ERROR) { "Tried moving something that appears non-existent." }
             continue
           }
           val destinationFile = target.absoluteFile.resolve(source.name)
-          val basename = source.nameWithoutExtension
+
           val sourceLongName =
-            PasswordRepository.getLongName(
-              requireNotNull(source.parent) { "$file has no parent" },
-              repositoryPath,
-              basename,
+            PasswordRepository.getRelativePath(
+              if (!source.isDirectory()) source.absolutePath.substringBefore(Regex("\\.gpg$"))
+              else source.absolutePath,
+              repoPath,
             )
+
           val destinationLongName =
-            PasswordRepository.getLongName(target.absolutePath, repositoryPath, basename)
-          if (destinationFile.exists()) {
-            logcat(ERROR) { "Trying to move a file that already exists." }
-            withContext(dispatcherProvider.main()) {
-              MaterialAlertDialogBuilder(this@PasswordStore)
-                .setTitle(R.string.password_exists_title)
-                .setMessage(
-                  getString(
-                    R.string.password_exists_message,
-                    destinationLongName,
-                    sourceLongName,
+            PasswordRepository.getRelativePath(
+              if (!source.isDirectory())
+                destinationFile.absolutePath.substringBefore(Regex("\\.gpg$"))
+              else destinationFile.absolutePath,
+              repoPath,
+            )
+
+          val skippedOfVisited = runCatching {
+            moveFile(source, destinationFile)
+          }
+            .getOrElse { e ->
+              logcat { e.asLog() }
+              var abortActionDialogCompletion = CompletableDeferred<Unit>()
+              withContext(dispatcherProvider.main()) {
+                MaterialAlertDialogBuilder(this@PasswordStore).run {
+                  setCancelable(false)
+                  setTitle(R.string.password_move_error_title)
+                  setIcon(R.drawable.ic_crossmark_red_24dp)
+                  setMessage(
+                    getString(
+                      R.string.password_move_error_from_to_message,
+                      sourceLongName,
+                      destinationLongName,
+                    ) + "\n\n${e.message}"
                   )
-                )
-                .setPositiveButton(R.string.dialog_ok) { _, _ ->
-                  launch(dispatcherProvider.io()) { moveFile(source, destinationFile) }
+                  if (filesToMoveIterator.hasNext()) {
+                    setPositiveButton(R.string.dialog_continue, null)
+                    setNegativeButton(R.string.dialog_cancel) { _, _ -> abortAction = true }
+                  } else {
+                    setPositiveButton(R.string.dialog_ok, null)
+                  }
+                  setOnDismissListener { abortActionDialogCompletion?.complete(Unit) }
+                  show()
                 }
-                .setNegativeButton(R.string.dialog_cancel, null)
-                .show()
+              }
+
+              abortActionDialogCompletion.await()
+              if (abortAction) break else continue
             }
-          } else {
-            launch(dispatcherProvider.io()) { moveFile(source, destinationFile) }
+
+          if (skippedOfVisited.second - skippedOfVisited.first > 0) {
+            movedFiles.add(destinationFile)
+            movedRelativePathsMap.put(sourceLongName, destinationLongName)
+          }
+
+          if (skippedOfVisited.first > 0) {
+            var abortActionDialogCompletion = CompletableDeferred<Unit>()
+            withContext(dispatcherProvider.main()) {
+              MaterialAlertDialogBuilder(this@PasswordStore).run {
+                setTitle(R.string.password_move_error_title)
+                setMessage(
+                  getString(
+                    R.string.password_move_error_from_to_message,
+                    sourceLongName,
+                    destinationLongName,
+                  ) +
+                    getString(
+                      R.string.password_move_skipped_error_begin_message,
+                      skippedOfVisited.first,
+                      skippedOfVisited.second,
+                    ) +
+                    " " +
+                    resources.getQuantityString(
+                      R.plurals.password_move_skipped_error_continued_message,
+                      skippedOfVisited.second,
+                    ) +
+                    " " +
+                    resources.getQuantityString(
+                      R.plurals.password_move_skipped_error_end_message,
+                      skippedOfVisited.first,
+                    )
+                )
+                setCancelable(false)
+                if (filesToMoveIterator.hasNext()) {
+                  setPositiveButton(R.string.dialog_continue, null)
+                  setNegativeButton(R.string.dialog_cancel) { _, _ -> abortAction = true }
+                } else {
+                  setPositiveButton(R.string.dialog_ok, null)
+                }
+                setOnDismissListener { abortActionDialogCompletion?.complete(Unit) }
+                show()
+              }
+            }
+
+            abortActionDialogCompletion.await()
+            if (abortAction) break else continue
           }
         }
-        when (filesToMove.size) {
+
+        when (movedRelativePathsMap.size) {
+          0 -> {}
           1 -> {
-            val source = File(filesToMove[0])
-            val basename = source.nameWithoutExtension
-            val sourceLongName =
-              PasswordRepository.getLongName(
-                requireNotNull(source.parent) { "$basename has no parent" },
-                repositoryPath,
-                basename,
+            commitChange(
+              getString(
+                R.string.git_commit_move_text,
+                movedRelativePathsMap.keys.first(),
+                movedRelativePathsMap.values.first(),
               )
-            val destinationLongName =
-              PasswordRepository.getLongName(target.absolutePath, repositoryPath, basename)
-            withContext(dispatcherProvider.main()) {
-              commitChange(
-                getString(
-                  R.string.git_commit_move_text,
-                  sourceLongName,
-                  destinationLongName,
-                )
-              )
-              updateFabSync()
-            }
+            )
+
+            updateFabSync()
           }
           else -> {
-            val repoPath = PasswordRepository.getRepositoryDirectory().absolutePath
-            val relativePath =
-              PasswordRepository.getRelativePath("${target.absolutePath}/", repoPath)
-            withContext(dispatcherProvider.main()) {
-              commitChange(getString(R.string.git_commit_move_multiple_text, relativePath))
-              updateFabSync()
+            val relativePath = PasswordRepository.getRelativePath(target.absolutePath, repoPath)
+            commitChange(getString(R.string.git_commit_move_multiple_text, relativePath))
+
+            updateFabSync()
+          }
+        }
+
+        withContext(dispatcherProvider.main()) {
+          getPasswordFragment()?.dismissActionMode() // disselect items when action completes
+          if (abortAction || movedFiles.isEmpty()) {
+            // stay in current folder if user aborts or nothing was moved
+            refreshPasswordList()
+          } else {
+            // scroll to first successfully moved item in target folder
+            movedFiles.firstOrNull()?.let {
+              getPasswordFragment()?.scrollToOnNextRefresh(it)
+              refreshPasswordList(target)
             }
           }
         }
       }
-      getPasswordFragment()?.dismissActionMode()
-      getPasswordFragment()?.scrollToOnNextRefresh(target.resolve(File(filesToMove[0]).name))
-      refreshPasswordList(target)
     }
 
   override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -474,152 +550,270 @@ class PasswordStore : BaseGitActivity() {
   }
 
   fun deletePasswords(selectedItems: List<PasswordItem>) {
-    var size = 0
-    selectedItems.forEach {
-      if (it.file.isFile) size++ else size += it.file.listFilesRecursively().size
-    }
-    if (size == 0) { // delete empty directory trees without confirmation
-      selectedItems.map { item -> item.file.deleteRecursively() }
-      refreshPasswordList()
-      return
-    }
-    MaterialAlertDialogBuilder(this)
-      .setTitle(R.string.delete_dialog_title)
-      .setMessage(resources.getQuantityString(R.plurals.delete_dialog_text, size, size))
-      .setPositiveButton(R.string.dialog_yes) { _, _ ->
-        val filesToDelete = arrayListOf<File>()
-        selectedItems.forEach { item ->
-          if (item.file.isDirectory) filesToDelete.addAll(item.file.listFilesRecursively())
-          else filesToDelete.add(item.file)
-        }
-        // remove to-be-deleted files from history
-        passwordHistory.edit {
-          filesToDelete.forEach { file ->
-            remove(file.absolutePath.base64())
-          }
-        }
-        // remove cached passkey hex ID (filename without extension) <--> webauthn username
-        // associations
-        credentialUsernames.edit {
-          filesToDelete.forEach { file ->
-            val fileBasename = Paths.get(file.absolutePath).nameWithoutExtension
-            if (fileBasename.matches("[a-fA-F0-9]{64}".toRegex())) remove(fileBasename)
-          }
-        }
-        selectedItems.map { item -> item.file.deleteRecursively() }
-        refreshPasswordList()
-        AutofillMatcher.updateMatches(applicationContext, delete = filesToDelete)
-        val fmt =
-          selectedItems.joinToString(separator = ", ") { item ->
-            item.file.toRelativeString(PasswordRepository.getRepositoryDirectory())
-          }
-        lifecycleScope.launch {
-          commitChange(getString(R.string.git_commit_remove_text, fmt))
-          updateFabSync()
+    lifecycleScope.launch {
+      var size = 0
+      withContext(dispatcherProvider.io()) {
+        selectedItems.forEach {
+          if (it.file.isFile) size++ else size += it.file.listFilesRecursively().size
         }
       }
-      .setNegativeButton(R.string.dialog_no, null)
-      .show()
+      if (size == 0) { // delete empty directory trees without confirmation
+        withContext(dispatcherProvider.io()) {
+          selectedItems.map { item -> item.file.deleteRecursively() }
+        }
+        refreshPasswordList()
+        return@launch
+      }
+      MaterialAlertDialogBuilder(this@PasswordStore)
+        .setTitle(R.string.delete_dialog_title)
+        .setMessage(resources.getQuantityString(R.plurals.delete_dialog_text, size, size))
+        .setPositiveButton(R.string.dialog_yes) { _, _ ->
+          lifecycleScope.launch(dispatcherProvider.io()) {
+            val filesToDelete = arrayListOf<File>()
+            selectedItems.forEach { item ->
+              if (item.file.isDirectory) filesToDelete.addAll(item.file.listFilesRecursively())
+              else filesToDelete.add(item.file)
+            }
+
+            // remove to-be-deleted files from history
+            passwordHistory.edit {
+              filesToDelete.forEach { file -> remove(file.absolutePath.base64()) }
+            }
+
+            // remove cached passkey hex ID (filename without extension) <--> webauthn username
+            // associations
+            credentialUsernames.edit {
+              filesToDelete.forEach { file ->
+                val fileBasename = file.name.substringBefore(Regex("\\.gpg$"))
+                if (fileBasename.matches("[a-fA-F0-9]{64}".toRegex())) remove(fileBasename)
+              }
+            }
+
+            AutofillMatcher.updateMatches(applicationContext, delete = filesToDelete)
+
+            val fmt =
+              selectedItems.joinToString(separator = ", ") { item ->
+                item.file.let {
+                  val p =
+                    if (it.isDirectory) it.absolutePath
+                    else it.absolutePath.substringBefore(Regex("\\.gpg$"))
+                  PasswordRepository.getRelativePath(p, repoPath)
+                }
+              }
+
+            selectedItems.map { item -> item.file.deleteRecursively() }
+            commitChange(getString(R.string.git_commit_remove_text, fmt))
+
+            withContext(dispatcherProvider.main()) {
+              refreshPasswordList()
+              updateFabSync()
+            }
+          }
+        }
+        .setNegativeButton(R.string.dialog_no, null)
+        .show()
+    }
   }
 
   fun movePasswords(values: List<PasswordItem>) {
     val intent = Intent(this, SelectFolderActivity::class.java)
     val fileLocations = values.map { it.file.absolutePath }.toTypedArray()
     intent.putExtra("Files", fileLocations)
-    val repoPath = PasswordRepository.getRepositoryDirectory().absolutePath
     val relPath = PasswordRepository.getRelativePath(currentDir.absolutePath, repoPath)
     if (!relPath.isEmpty()) intent.putExtra(PasswordStore.REQUEST_ARG_PATH, relPath)
     passwordMoveAction.launch(intent)
   }
 
-  enum class CategoryRenameError(val resource: Int) {
-    None(0),
-    EmptyField(R.string.message_category_error_empty_field),
-    CategoryExists(R.string.message_category_error_category_exists),
-    DestinationOutsideRepo(R.string.message_error_destination_outside_repo),
-  }
-
   /**
-   * Prompt the user with a new category name to assign, if the new category forms/leads a path
-   * (i.e. contains "/"), intermediate directories will be created and new category will be placed
-   * inside.
+   * Prompt the user with a new category name to assign (one of the selected items at a time); if
+   * the new category forms a path (i.e. contains "/"), intermediate directories will be created and
+   * the new category will be placed inside. If the path starts with "/" it is created relative to
+   * the repository root
    *
-   * @param oldCategory The category to change its name
-   * @param error Determines whether to show an error to the user in the alert dialog, this error
-   *   may be due to the new category the user entered already exists or the field was empty or the
-   *   destination path is outside the repository
-   * @see [CategoryRenameError]
-   * @see [isInsideRepository]
+   * @param categories : list of categories whose name to change
    */
-  private fun renameCategory(
-    oldCategory: PasswordItem,
-    error: CategoryRenameError = CategoryRenameError.None,
-  ) {
-    val view = layoutInflater.inflate(R.layout.folder_dialog_fragment, null)
-    val newCategoryEditText = view.findViewById<TextInputEditText>(R.id.folder_name_text)
-    val folderNameViewContainer = view.findViewById<TextInputLayout>(R.id.folder_name_container)
+  fun renameCategory(categories: List<PasswordItem>) {
+    var abortAction = false
+    var continueAction = false
 
-    if (error != CategoryRenameError.None) {
-      folderNameViewContainer.error = getString(error.resource)
-    }
+    lifecycleScope.launch {
+      val catIterator = categories.iterator()
+      while (catIterator.hasNext()) {
+        var oldCategory = catIterator.next()
 
-    val dialog =
-      MaterialAlertDialogBuilder(this)
-        .setTitle(R.string.title_rename_folder)
-        .setView(view)
-        .setMessage(getString(R.string.message_rename_folder, oldCategory.name))
-        .setPositiveButton(R.string.dialog_ok) { _, _ ->
-          val newCategory = File("${oldCategory.file.parent}/${newCategoryEditText.text}")
-          when {
-            !newCategory.isInsideRepository() ->
-              renameCategory(oldCategory, CategoryRenameError.DestinationOutsideRepo)
-            newCategoryEditText.text.isNullOrBlank() ->
-              renameCategory(oldCategory, CategoryRenameError.EmptyField)
-            newCategory.exists() -> renameCategory(oldCategory, CategoryRenameError.CategoryExists)
-            else ->
-              lifecycleScope.launch(dispatcherProvider.io()) {
-                moveFile(oldCategory.file, newCategory)
+        continueAction = false
 
-                // associate the new category with the last category's timestamp in
-                // history
-                val timestamp = passwordHistory.getString(oldCategory.file.absolutePath.base64())
-                if (timestamp != null) {
-                  passwordHistory.edit {
-                    remove(oldCategory.file.absolutePath.base64())
-                    putString(newCategory.absolutePath.base64(), timestamp)
+        val binding = FolderDialogFragmentBinding.inflate(layoutInflater)
+
+        binding.folderDialogMessage.run {
+          setText(getString(R.string.message_rename_folder, oldCategory.name))
+          setVisibility(View.VISIBLE)
+        }
+
+        val source = oldCategory.file
+
+        if (!source.exists()) {
+          logcat(ERROR) { "Tried to rename something that appears non-existent." }
+          continue
+        }
+
+        if (!source.isDirectory()) {
+          logcat(ERROR) { "Only directories (categories) can be renamed." }
+          continue
+        }
+
+        val sourceLongName = PasswordRepository.getRelativePath(source.absolutePath, repoPath)
+
+        suspend fun rename(dialog: AlertDialog) {
+          val newName = binding.folderNameText.text?.toString()
+          if (newName.isNullOrEmpty() || newName.trim('/').isEmpty()) return@rename
+
+          val newCategory =
+            withContext(dispatcherProvider.io()) {
+              File(newName)
+                .let { dest ->
+                  if (dest.isAbsolute()) {
+                    PasswordRepository.getRepositoryDirectory().resolve(newName.trimStart('/'))
+                  } else {
+                    source.resolveSibling(dest)
                   }
                 }
+                .normalize()
+            } ?: return@rename
 
-                withContext(dispatcherProvider.main()) {
-                  commitChange(
-                    getString(
-                      R.string.git_commit_move_text,
-                      oldCategory.name,
-                      newCategory.name,
-                    )
-                  )
-                  updateFabSync()
-                }
+          var destinationLongName =
+            PasswordRepository.getRelativePath(newCategory.absolutePath, repoPath)
 
-                refreshPasswordList()
+          val errorRes =
+            withContext(dispatcherProvider.io()) {
+              when {
+                !newCategory.isInsideRepository() -> R.string.message_error_destination_outside_repo
+                newCategory.isDirectory() -> R.string.folder_creation_err_folder_exists
+                newCategory.exists() -> R.string.folder_creation_err_file_exists
+                else -> 0
               }
+            }
+
+          if (errorRes > 0) {
+            binding.folderNameContainer.error = getString(errorRes)
+            return@rename
+          }
+
+          var continueAction = false
+
+          val skippedOfVisited = runCatching {
+            withContext(dispatcherProvider.io()) {
+              moveFile(source, newCategory, moveEmptyDirs = true)
+            }
+          }
+            .getOrElse { e ->
+              logcat { e.asLog() }
+              var abortActionDialogCompletion = CompletableDeferred<Unit>()
+              MaterialAlertDialogBuilder(this@PasswordStore).run {
+                setCancelable(false)
+                setTitle(R.string.password_move_error_title)
+                setIcon(R.drawable.ic_crossmark_red_24dp)
+                setMessage(
+                  getString(
+                    R.string.password_move_error_from_to_message,
+                    sourceLongName,
+                    destinationLongName,
+                  ) + "\n\n${e.message}"
+                )
+                if (catIterator.hasNext()) {
+                  setPositiveButton(R.string.dialog_continue) { _, _ -> continueAction = true }
+                  setNegativeButton(R.string.dialog_cancel) { _, _ -> abortAction = true }
+                } else {
+                  setPositiveButton(R.string.dialog_ok) { _, _ -> continueAction = true }
+                }
+                setOnDismissListener { abortActionDialogCompletion?.complete(Unit) }
+                show()
+              }
+
+              abortActionDialogCompletion.await()
+              dialog.dismiss()
+              return@rename
+            }
+
+          if (
+            !abortAction && !continueAction && skippedOfVisited.second - skippedOfVisited.first > 0
+          ) {
+            withContext(dispatcherProvider.io()) {
+              commitChange(
+                getString(
+                  R.string.git_commit_move_text,
+                  sourceLongName,
+                  destinationLongName,
+                )
+              )
+            }
+            updateFabSync()
+          }
+
+          if (
+            withContext(dispatcherProvider.io()) {
+              newCategory.parentFile?.toPath()?.isSameFileAs(model.currentDir.value.toPath())
+            } ?: false
+          )
+            getPasswordFragment()?.scrollToOnNextRefresh(newCategory)
+
+          dialog.dismiss()
+        }
+
+        var dialogCompletion = CompletableDeferred<Unit>()
+
+        val dialog =
+          MaterialAlertDialogBuilder(this@PasswordStore).run {
+            setTitle(R.string.title_rename_folder)
+            setView(binding.root)
+            setCancelable(false)
+            setPositiveButton(R.string.dialog_ok, null)
+            if (catIterator.hasNext()) {
+              setNeutralButton(R.string.dialog_cancel) { _, _ -> abortAction = true }
+              setNegativeButton(R.string.dialog_skip, null)
+            } else {
+              setNegativeButton(R.string.dialog_cancel) { _, _ -> abortAction = true }
+            }
+            setOnDismissListener { dialogCompletion.complete(Unit) }
+            create()
+          }
+
+        dialog.setOnShowListener {
+          var nameLength = 0
+          dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            lifecycleScope.launch { rename(dialog) }
+          }
+          binding.folderNameText.apply {
+            doOnTextChanged { s, _, _, _ ->
+              s?.let { nameLength = it.length }
+              binding.folderNameContainer.error = null
+            }
+            setOnKeyListener { _, keyCode, keyEvent ->
+              if (
+                keyCode == KeyEvent.KEYCODE_ENTER &&
+                  keyEvent.getAction() == KeyEvent.ACTION_DOWN &&
+                  nameLength > 0
+              ) {
+                lifecycleScope.launch { rename(dialog) }
+                return@setOnKeyListener true // return true to consume Enter
+              }
+              false
+            }
           }
         }
-        .setNegativeButton(R.string.dialog_cancel, null)
-        .create()
 
-    dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-    dialog.show()
-  }
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        dialog.show()
 
-  fun renameCategory(categories: List<PasswordItem>) {
-    for (oldCategory in categories) {
-      renameCategory(oldCategory)
+        dialogCompletion.await()
+        refreshPasswordList(model.currentDir.value)
+        if (abortAction) break
+      }
     }
   }
 
-  private fun updateFabSync() {
-    runOnUiThread { getPasswordFragment()?.updateFabSync() }
+  private suspend fun updateFabSync() {
+    withContext(dispatcherProvider.main()) { getPasswordFragment()?.updateFabSync() }
   }
 
   /**
@@ -631,7 +825,6 @@ class PasswordStore : BaseGitActivity() {
   fun refreshPasswordList(target: File? = null) {
     val relativeTargetPath = target?.let {
       require(it.isInsideRepository()) { "Trying to access target outside the repository" }
-      val repoPath = PasswordRepository.getRepositoryDirectory().absolutePath
       PasswordRepository.getRelativePath(target.absolutePath, repoPath)
     }
     if (relativeTargetPath != null) {
@@ -650,53 +843,84 @@ class PasswordStore : BaseGitActivity() {
       runCatching { model.reset() }
     }
     supportActionBar?.setDisplayHomeAsUpEnabled(model.canNavigateBack)
-    updateFabSync()
+    lifecycleScope.launch { updateFabSync() }
   }
 
   private val currentDir: File
     get() = getPasswordFragment()?.currentDir ?: PasswordRepository.getRepositoryDirectory()
 
-  private suspend fun moveFile(source: File, destinationFile: File) {
-    val sourceDestinationMap =
-      if (source.isDirectory) {
-        destinationFile.mkdirs()
-        // Recursively list all files (not directories) below `source`, then
-        // obtain the corresponding target file by resolving the relative path
-        // starting at the destination folder.
-        source.listFilesRecursively().associateWith {
-          destinationFile.resolve(it.relativeTo(source))
+  private fun moveFile(
+    source: File,
+    destinationFile: File,
+    moveEmptyDirs: Boolean = false,
+  ): Pair<Int, Int> {
+    val sourcePath = source.toPath()
+    val destinationPath = destinationFile.toPath()
+
+    val sourceDestinationMap = mutableMapOf<File, File>()
+    var skippedFilesCount = 0
+    var visitedFilesCount = 0
+
+    Files.walkFileTree(
+      sourcePath,
+      object : SimpleFileVisitor<Path>() {
+        override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+          visitedFilesCount++
+          val destFile = destinationPath.resolve(file.relativeTo(sourcePath))
+          if (destFile.exists()) skippedFilesCount++
+          else {
+            destFile.createParentDirectories()
+            file.moveTo(destFile)
+            sourceDestinationMap.put(file.toFile(), destFile.toFile())
+          }
+
+          return FileVisitResult.CONTINUE
         }
-      } else {
-        mapOf(source to destinationFile)
-      }
-    if (!source.renameTo(destinationFile)) {
-      logcat(ERROR) { "Something went wrong while moving $source to $destinationFile." }
-      withContext(dispatcherProvider.main()) {
-        MaterialAlertDialogBuilder(this@PasswordStore)
-          .setTitle(R.string.password_move_error_title)
-          .setMessage(getString(R.string.password_move_error_message, source, destinationFile))
-          .setCancelable(true)
-          .setPositiveButton(android.R.string.ok, null)
-          .show()
-      }
-    } else {
-      // update timestamp cache with the new file locations
-      passwordHistory.edit {
-        sourceDestinationMap.forEach { (src, dest) ->
-          val srcPathHash = src.absolutePath.base64()
-          val timestamp = passwordHistory.getString(srcPathHash)
-          remove(srcPathHash)
-          putString(dest.absolutePath.base64(), timestamp)
+
+        override fun postVisitDirectory(dir: Path, e: IOException?): FileVisitResult {
+          e?.let { throw it }
+
+          val destDir = destinationPath.resolve(dir.relativeTo(sourcePath))
+          sourceDestinationMap.put(dir.toFile(), destDir.toFile())
+
+          if (dir.listDirectoryEntries().isEmpty()) {
+            if (moveEmptyDirs) destDir.createDirectories()
+            dir.deleteExisting()
+          }
+
+          return FileVisitResult.CONTINUE
         }
+      },
+    )
+
+    // update timestamp cache with the new file locations
+    passwordHistory.edit {
+      sourceDestinationMap.forEach { (src, dest) ->
+        val srcPathHash = src.absolutePath.base64()
+        val timestamp = passwordHistory.getString(srcPathHash)
+        remove(srcPathHash)
+        putString(dest.absolutePath.base64(), timestamp)
       }
-      AutofillMatcher.updateMatches(this, moveFromTo = sourceDestinationMap)
     }
+
+    AutofillMatcher.updateMatches(this, moveFromTo = sourceDestinationMap)
+
+    if (skippedFilesCount > 0) {
+      logcat(ERROR) {
+        "${skippedFilesCount} files were skipped while moving $source to $destinationFile."
+      }
+    }
+
+    return skippedFilesCount to visitedFilesCount
   }
 
   fun matchPasswordWithApp(item: PasswordItem) {
-    val repoPath = PasswordRepository.getRepositoryDirectory().absolutePath
     val path =
-      PasswordRepository.getRelativePath(item.file.absolutePath, repoPath + "/").replace(".gpg", "")
+      item.file.let { f ->
+        val p =
+          if (f.isDirectory()) f.absolutePath else f.absolutePath.substringBefore(Regex("\\.gpg$"))
+        PasswordRepository.getRelativePath(p, repoPath + "/")
+      }
     val data = Intent()
     data.putExtra("path", path)
     setResult(RESULT_OK, data)

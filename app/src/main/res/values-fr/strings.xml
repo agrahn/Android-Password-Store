@@ -25,10 +25,7 @@
   <string name="move">Déplacer</string>
   <string name="edit">Éditer</string>
   <string name="delete">Supprimer</string>
-  <string name="password_exists_title">Le mot de passe existe!</string>
-  <string name="password_exists_message">Cela écrasera %1$s avec %2$s.</string>
   <string name="password_move_error_title">Erreur lors du déplacement des mots de passe</string>
-  <string name="password_move_error_message">Impossible de déplacer %1$s vers %2$s</string>
   <!-- git commits -->
   <string name="git_commit_add_text">Ajout par Android Password Store d\'un mot de passe pour %1$s.</string>
   <string name="git_commit_edit_text">Modification par Android Password Store du mot de passe pour %1$s.</string>
@@ -207,8 +204,6 @@
   <string name="pref_show_hidden_summary">Montrer les fichiers et dossiers autre que des mots de passe dans la liste</string>
   <string name="title_create_folder">Créer un dossier</string>
   <string name="title_rename_folder">Renommer le dossier</string>
-  <string name="message_category_error_empty_field">Le nom de la catégorie ne peut pas être vide</string>
-  <string name="message_category_error_category_exists">Une catégorie du même nom existe déjà</string>
   <string name="message_error_destination_outside_repo">La destination doit être à l\'intérieur du dépôt</string>
   <string name="message_rename_folder">Entrez le chemin pour %1$s</string>
   <string name="button_create">Créer</string>

@@ -59,8 +59,8 @@ class TextInputDialog : DialogFragment() {
       }
       binding.editText.apply {
         doOnTextChanged { _, _, _, _ -> binding.textInputLayout.error = null }
-        setOnKeyListener { _, keyCode, _ ->
-          if (keyCode == KeyEvent.KEYCODE_ENTER) {
+        setOnKeyListener { _, keyCode, keyEvent ->
+          if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
             setFragmentResult(
               REQUEST_KEY,
               Bundle().also { it.putString(BUNDLE_KEY_TEXT, binding.editText.text?.toString()) },

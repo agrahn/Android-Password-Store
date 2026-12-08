@@ -78,7 +78,9 @@ class DecryptActivity : BasePGPActivity() {
       }
       fab.setOnClickListener { copyPassword() }
     }
-    requireDecryptionKeysExist(relativeParentPath) { ids -> getPersistentAndDecrypt(ids) }
+    requireKeysExist {
+      requireDecryptionKeysExist(relativeParentPath) { ids -> getPersistentAndDecrypt(ids) }
+    }
   }
 
   override fun onDestroy() {

@@ -24,10 +24,7 @@
   <string name="move">Przenieś</string>
   <string name="edit">Edytuj</string>
   <string name="delete">Usuń</string>
-  <string name="password_exists_title">Hasło już istnieje!</string>
-  <string name="password_exists_message">%1$s zostanie nadpisane przez %2$s.</string>
   <string name="password_move_error_title">Błąd podczas przenoszenia haseł</string>
-  <string name="password_move_error_message">Nie udało się przenieść %1$s do %2$s</string>
   <!-- git commits -->
   <string name="git_commit_add_text">Dodaj wygenerowane hasło dla %1$s przy użyciu Android Password Store.</string>
   <string name="git_commit_edit_text">Edytuj hasło dla %1$s za pomocą Android Password Store.</string>
@@ -211,8 +208,6 @@
   <string name="pref_show_hidden_summary">Wyświetl pliki i katalogi bez haseł na liście haseł</string>
   <string name="title_create_folder">Utwórz katalog</string>
   <string name="title_rename_folder">Zmień nazwę katalogu</string>
-  <string name="message_category_error_empty_field">Nazwa kategorii nie może być pusta</string>
-  <string name="message_category_error_category_exists">Kategoria już istnieje</string>
   <string name="message_error_destination_outside_repo">Miejsce docelowe musi znajdować się w repozytorium</string>
   <string name="message_rename_folder">Wprowadź miejsce docelowe dla %1$s</string>
   <string name="button_create">Utwórz</string>

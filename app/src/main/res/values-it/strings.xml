@@ -25,10 +25,7 @@
   <string name="move">Sposta</string>
   <string name="edit">Modifica</string>
   <string name="delete">Elimina</string>
-  <string name="password_exists_title">La password esiste già!</string>
-  <string name="password_exists_message">Questo sovrascriverà %1$s con %2$s.</string>
   <string name="password_move_error_title">Errore spostando le password</string>
-  <string name="password_move_error_message">Impossibile spostare %1$s a %2$s</string>
   <!-- git commits -->
   <string name="git_commit_add_text">Aggiungi password generata per %1$s usando Android Password Store.</string>
   <string name="git_commit_edit_text">Modifica password per %1$s usando Android Password Store.</string>
@@ -202,8 +199,6 @@
   <string name="pref_show_hidden_summary">Includi file e directory non password nell\'elenco delle password</string>
   <string name="title_create_folder">Crea cartella</string>
   <string name="title_rename_folder">Rinomina cartella</string>
-  <string name="message_category_error_empty_field">Il nome della categoria non può essere vuoto</string>
-  <string name="message_category_error_category_exists">Il nome della categoria esiste già</string>
   <string name="message_error_destination_outside_repo">La destinazione deve essere nella repository</string>
   <string name="message_rename_folder">Inserire destinazione per %1$s</string>
   <string name="button_create">Crea</string>

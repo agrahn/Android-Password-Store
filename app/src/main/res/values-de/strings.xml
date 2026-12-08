@@ -33,20 +33,27 @@
   <string name="edit">Bearbeiten</string>
   <string name="delete">Löschen</string>
   <string name="error">Fehler</string>
-  <string name="password_exists_title">Passwort existiert bereits!</string>
-  <string name="password_exists_message">Dies wird %1$s mit %2$s überschreiben.</string>
-  <string name="password_move_error_title">Fehler beim Verschieben von Passwörtern</string>
-  <string name="password_move_error_message">Verschieben von %1$s nach %2$s fehlgeschlagen.</string>
+  <string name="password_move_error_title">Fehler beim Verschieben</string>
+  <string name="password_move_error_from_to_message">von %1$s nach %2$s\n\n</string>
+  <string name="password_move_skipped_error_begin_message">%1$d von %2$d</string>
+  <plurals name="password_move_skipped_error_continued_message">
+    <item quantity="one">Element</item>
+    <item quantity="other">Elementen</item>
+  </plurals>
+  <plurals name="password_move_skipped_error_end_message">
+    <item quantity="one">wurde übersprungen; Zieldatei bereits vorhanden.</item>
+    <item quantity="other">wurden übersprungen; Zieldateien bereits vorhanden.</item>
+  </plurals>
 
   <!-- git commits -->
   <string name="git_commit_add_text">Neues Passwort %1$s mit Android Password Store hinzugefügt</string>
   <string name="git_commit_edit_text">Bestehendes Passwort %1$s in Android Password Store bearbeitet</string>
   <string name="git_commit_add_passkey_text">Neuen Passkey %1$s mit Android Password Store hinzugefügt</string>
   <string name="git_commit_edit_passkey_text">Bestehenden Passkey %1$s in Android Password Store bearbeitet</string>
-  <string name="git_commit_remove_text">%1$s aus Android Password Store entfernt</string>
+  <string name="git_commit_remove_text">%1$s in Android Password Store entfernt</string>
   <string name="git_commit_move_text">%1$s in %2$s umbenannt</string>
   <string name="git_commit_move_multiple_text">Mehrere Passwörter nach %1$s verschoben</string>
-  <string name="git_commit_gpg_id">Initialisiere PGP-IDs in %1$s.</string>
+  <string name="git_commit_gpg_id">PGP-IDs in %1$s in Android Password Store initialisiert</string>
 
   <!-- PGPHandler -->
   <string name="clipboard_copied_text">In die Zwischenablage kopiert.</string>
@@ -146,11 +153,11 @@
   <string name="prefs_external_repository_title">Externes Repository</string>
   <string name="prefs_external_repository_summary">Das Passwort-Repository befindet sich in einem freigegebenen Ordner, auf den auch andere Apps zugreifen können.</string>
   <string name="prefs_export_passwords_title">Passwörter exportieren</string>
-  <string name="prefs_export_passwords_summary">Exportiert das Password-Repository in ein externes Verzeichnis.</string>
+  <string name="prefs_export_passwords_summary">Exportiert das Password-Repository in einen externen Ordner.</string>
   <string name="prefs_export_passwords_dialog_title">Passwörter werden exportiert</string>
   <string name="prefs_export_passwords_dialog_message">Bitte warten…</string>
   <string name="prefs_import_passwords_title">Passwörter importieren</string>
-  <string name="prefs_import_passwords_summary">Importiert ein Password-Repository aus einem externen Verzeichnis.</string>
+  <string name="prefs_import_passwords_summary">Importiert ein Password-Repository aus einem externen Ordner.</string>
   <string name="prefs_import_passwords_dialog_title">Passwörter werden importiert</string>
   <string name="prefs_repo_not_empty_dialog_title">Lokales Repository ist nicht leer</string>
   <string name="prefs_repo_not_empty_dialog_summary">Vor dem Importieren muss das lokale Repository zunächst gelöscht werden.</string>
@@ -222,6 +229,7 @@
   <string name="dialog_no">Nein</string>
   <string name="dialog_cancel">Abbrechen</string>
   <string name="dialog_continue">Weiter</string>
+  <string name="dialog_skip">Überspringen</string>
   <string name="git_sync">Synchronisiere Repository</string>
   <string name="git_pull">Git Pull</string>
   <string name="git_push">Git Push</string>
@@ -290,10 +298,8 @@
   <string name="pref_show_hidden_summary">Nichtpasswort-Dateien und -Ordner in der Passwortliste anzeigen.</string>
   <string name="title_create_folder">Ordner erstellen</string>
   <string name="title_rename_folder">Ordner umbenennen</string>
-  <string name="message_category_error_empty_field">Der Name der Kategorie darf nicht leer sein.</string>
-  <string name="message_category_error_category_exists">Der Kategoriename existiert bereits.</string>
   <string name="message_error_destination_outside_repo">Ziel muss innerhalb des Repositorys sein.</string>
-  <string name="message_rename_folder">Ziel für %1$s angeben</string>
+  <string name="message_rename_folder">Ziel für „%1$s“ angeben</string>
   <string name="button_create">Erstellen</string>
   <string name="pref_search_on_start_title">Suchfeld beim Start öffnen</string>
   <string name="pref_search_on_start_summary">Suchleiste beim Start der App anzeigen.</string>
@@ -355,8 +361,8 @@
   <string name="empty_gpg_id">.gpg-id wurde gefunden, ist jedoch leer.</string>
   <string name="missing_gpg_id">.gpg-id wurde nicht gefunden.</string>
   <string name="short_gpg_id">.gpg-id wurde gefunden, enthält jedoch eine kurze Hex-ID, die nicht unterstützt wird.</string>
-  <string name="invalid_filename_text">Der Dateiname darf kein ‚/‘ enthalten; Verzeichnis oben setzen.</string>
-  <string name="invalid_name_text">Der Name darf kein ‚/‘ enthalten; Verzeichnis oben setzen.</string>
+  <string name="invalid_filename_text">Der Dateiname darf kein ‚/‘ enthalten; Zielordner oben setzen.</string>
+  <string name="invalid_name_text">Der Name darf kein ‚/‘ enthalten; Zielordner oben setzen.</string>
   <string name="invalid_username_text">Der Benutzername darf kein ‚/‘ enthalten.</string>
   <string name="directory_hint">Ordner</string>
   <string name="new_folder_set_gpg_key">PGP-Schlüssel für Ordner festlegen</string>
@@ -377,7 +383,6 @@
   <string name="git_unknown_host">Unbekannter Host: %1$s</string>
   <string name="git_local_network_unreachable_dialog_title">Server nicht erreichbar</string>
   <string name="git_local_network_unreachable_dialog_message">Falls sich der Server %1$s im lokalen Netz befindet, muss die Berechtigung „Geräte in der Nähe“ erteilt werden.</string>
-  <string name="git_local_network_permission_skip">Überspringen</string>
   <string name="git_local_network_permission_grant">Berechtigung erteilen</string>
   <string name="git_url_not_set_error">Git-URL ist nicht gesetzt.</string>
   <string name="git_operation_running">Git-Operation wird ausgeführt…</string>
@@ -538,7 +543,7 @@
   <string name="passkey_authentication_error_title">Fehler bei der Passkey-Authentisierung</string>
   <string name="passkey_biometric_auth_missing_error">Für die Passkey-Erstellung muss eine Bildschirmsperre eingerichtet sein. Überprüfen Sie die Geräteeinstellungen.</string>
   <string name="passkey_parse_error_message">Fehler beim Lesen von\n\n%1$s\n\nDie Datei scheint keine gültigen Passkey-Daten zu enthalten.</string>
-  <string name="passkey_mismatch_error_message">Die Passkey-Daten in der Datei\n\n%1$s\n\npassen nicht zum Datei- und zum Verzeichnisnamen.</string>
+  <string name="passkey_mismatch_error_message">Die Passkey-Daten in der Datei\n\n%1$s\n\npassen nicht zum Datei- und zum Ordnernamen.</string>
   <string name="passkey_authentication_error_message">Die Authentisierung ist aus folgendem Grund fehlgeschlagen:\n\n%1$s</string>
   <string name="passkey_request_error_message">Keine Aufforderung zum Authentisieren von der Gegenstelle empfangen</string>
 

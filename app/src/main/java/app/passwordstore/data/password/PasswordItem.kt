@@ -9,6 +9,7 @@ import android.content.Intent
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.ui.crypto.BasePGPActivity
 import app.passwordstore.ui.main.LaunchActivity
+import app.passwordstore.util.extensions.substringBefore
 import java.io.File
 
 data class PasswordItem(
@@ -32,7 +33,7 @@ data class PasswordItem(
   }
 
   override fun toString(): String {
-    return name.replace("\\.gpg$".toRegex(), "")
+    return if (file.isDirectory) name else name.substringBefore(Regex("\\.gpg$"))
   }
 
   override fun hashCode(): Int {

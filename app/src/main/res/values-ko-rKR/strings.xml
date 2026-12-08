@@ -22,10 +22,7 @@
   <string name="move">이동</string>
   <string name="edit">수정</string>
   <string name="delete">삭제</string>
-  <string name="password_exists_title">이미 추가된 비밀번호입니다!</string>
-  <string name="password_exists_message">%1$s 내용이 %2$s 로 덮어씌워집니다.</string>
   <string name="password_move_error_title">비밀번호를 옮기는 중 문제가 발생하였습니다.</string>
-  <string name="password_move_error_message">%1$s 를 %2$s 로 옮기는데 실패하였습니다.</string>
   <!-- git commits -->
   <string name="git_commit_add_text">Android Password Store 를 이용해 %1$s 의 비밀번호를 생성하였습니다.</string>
   <string name="git_commit_edit_text">Android Password Store 를 이용해 %1$s 의 비밀번호를 변경하였습니다.</string>
@@ -211,8 +208,6 @@
   <string name="pref_show_hidden_summary">비밀번호 목록에 비밀번호가 아닌 파일 및 디렉터리를 포함하기</string>
   <string name="title_create_folder">폴더 생성</string>
   <string name="title_rename_folder">폴더 이름 변경</string>
-  <string name="message_category_error_empty_field">카테고리 이름은 비워 둘 수 없습니다</string>
-  <string name="message_category_error_category_exists">카테고리가 이미 있습니다</string>
   <string name="message_error_destination_outside_repo">대상은 리포지토리 내에 있어야 합니다</string>
   <string name="message_rename_folder">%1$s의 목적지 입력</string>
   <string name="button_create">생성</string>
