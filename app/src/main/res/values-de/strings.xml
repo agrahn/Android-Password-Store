@@ -291,7 +291,7 @@
   <string name="title_create_folder">Ordner erstellen</string>
   <string name="title_rename_folder">Ordner umbenennen</string>
   <string name="message_error_destination_outside_repo">Ziel muss innerhalb des Repositorys sein.</string>
-  <string name="message_rename_folder">Ziel für %1$s angeben</string>
+  <string name="message_rename_folder">Ziel für „%1$s“ angeben</string>
   <string name="button_create">Erstellen</string>
   <string name="pref_search_on_start_title">Suchfeld beim Start öffnen</string>
   <string name="pref_search_on_start_summary">Suchleiste beim Start der App anzeigen.</string>

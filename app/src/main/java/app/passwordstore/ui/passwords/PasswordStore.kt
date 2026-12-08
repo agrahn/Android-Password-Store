@@ -13,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MenuItem.OnActionExpandListener
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
@@ -559,10 +560,14 @@ class PasswordStore : BaseGitActivity() {
   ) {
     val binding = FolderDialogFragmentBinding.inflate(LayoutInflater.from(this))
 
+    binding.folderDialogMessage.run {
+      setText(getString(R.string.message_rename_folder, oldCategory.name))
+      setVisibility(View.VISIBLE)
+    }
+
     val dialog =
       MaterialAlertDialogBuilder(this)
         .setTitle(R.string.title_rename_folder)
-        .setMessage(getString(R.string.message_rename_folder, oldCategory.name))
         .setView(binding.root)
         .setPositiveButton(R.string.dialog_ok, null)
         .setNegativeButton(R.string.dialog_cancel, null)
