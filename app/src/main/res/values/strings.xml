@@ -383,7 +383,7 @@
   <string name="git_local_network_permission_skip">Skip</string>
   <string name="git_local_network_permission_grant">Grant permission</string>
   <string name="git_url_not_set_error">Git URL is not set.</string>
-  <string name="git_operation_running">Running git operation…</string>
+  <string name="git_operation_running">Running Git operation…</string>
   <string name="git_break_out_of_detached_success">There was a conflict when trying to rebase. Your local %1$s branch was pushed to another branch named %2$s\n.Use this branch to resolve conflict on your computer.</string>
   <string name="git_break_out_of_detached_unneeded">The repository is not rebasing, no need to push to another branch.</string>
   <string name="git_multiplexing_unsupported_error">The server does not support multiple Git operations per SSH session. Please try again, a slower fallback mode will be used.</string>
@@ -415,7 +415,7 @@
   <!-- SSH port validation -->
   <string name="ssh_scheme_needed_title">Potentially incorrect URL</string>
   <string name="git_scheme_disallowed_title">Using the git:// protocol is discouraged</string>
-  <string name="git_scheme_disallowed_message">The git protocol provided by git-daemon performs no transport encryption and is unsuitable for secure operations.</string>
+  <string name="git_scheme_disallowed_message">The Git protocol provided by the Git daemon offers no transport encryption and is unsuitable for secure operation.</string>
 
   <!-- Proxy configuration activity -->
   <string name="activity_proxy_label">Proxy settings</string>

@@ -15,6 +15,7 @@ import app.passwordstore.R
 import app.passwordstore.data.crypto.CryptoRepository
 import app.passwordstore.injection.prefs.GitSecrets
 import app.passwordstore.util.coroutines.DispatcherProvider
+import app.passwordstore.util.extensions.snackbar
 import app.passwordstore.util.git.ErrorMessages
 import app.passwordstore.util.git.operation.BreakOutOfDetached
 import app.passwordstore.util.git.operation.CloneOperation
@@ -34,6 +35,7 @@ import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import com.github.michaelbull.result.runCatching
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import java.net.InetSocketAddress
 import java.net.SocketTimeoutException
@@ -107,26 +109,37 @@ abstract class BaseGitActivity : AppCompatActivity() {
 
         localNetworkAccessSetupCompletion = CompletableDeferred<Unit>()
 
+        var snackbar: Snackbar? = null
+
         runCatching {
-          withContext(dispatcherProvider.io()) {
-            val port =
-              fixedUri.port.takeUnless { it == -1 }
-                ?: run {
-                  when (fixedUri.scheme) {
-                    "http" -> 80
-                    "https" -> 443
-                    else -> 22
-                  }
+          val port =
+            fixedUri.port.takeUnless { it == -1 }
+              ?: run {
+                when (fixedUri.scheme) {
+                  "http" -> 80
+                  "https" -> 443
+                  else -> 22
                 }
-            val socketFactory = SocketFactory.getDefault()
-            val socket = socketFactory.createSocket()
-            if (!socket.isConnected()) socket.connect(InetSocketAddress(host, port), 5000)
+              }
+          val socketFactory = SocketFactory.getDefault()
+          val socket = socketFactory.createSocket()
+          if (!socket.isConnected()) {
+            snackbar =
+              snackbar(
+                message = resources.getString(R.string.git_operation_running),
+                length = Snackbar.LENGTH_INDEFINITE,
+              )
+            withContext(dispatcherProvider.io()) {
+              socket.connect(InetSocketAddress(host, port), 5000)
+            }
           }
         }
           .onOk {
+            snackbar?.dismiss()
             localNetworkAccessSetupCompletion?.complete(Unit)
           }
           .onErr { e ->
+            snackbar?.dismiss()
             if (e is SocketTimeoutException) {
               withContext(dispatcherProvider.main()) {
                 MaterialAlertDialogBuilder(this@BaseGitActivity)
