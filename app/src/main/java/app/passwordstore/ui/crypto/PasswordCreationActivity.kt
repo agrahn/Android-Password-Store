@@ -381,7 +381,9 @@ class PasswordCreationActivity : BasePGPActivity() {
         if (PasswordRepository.isEmpty()) {
           initBefore.show()
         } else {
-          requireEncryptionKeysExist(binding.directory.text.toString()) { ids -> encrypt(ids) }
+          requireKeysExist {
+            requireEncryptionKeysExist(binding.directory.text.toString()) { ids -> encrypt(ids) }
+          }
         }
       }
       R.id.save_and_copy_password -> {
@@ -389,7 +391,9 @@ class PasswordCreationActivity : BasePGPActivity() {
         if (PasswordRepository.isEmpty()) {
           initBefore.show()
         } else {
-          requireEncryptionKeysExist(binding.directory.text.toString()) { ids -> encrypt(ids) }
+          requireKeysExist {
+            requireEncryptionKeysExist(binding.directory.text.toString()) { ids -> encrypt(ids) }
+          }
         }
       }
       else -> return super.onOptionsItemSelected(item)

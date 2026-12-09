@@ -61,7 +61,6 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import logcat.asLog
 import logcat.logcat
@@ -124,29 +123,29 @@ open class BasePGPActivity : AppCompatActivity() {
             ?: return@registerForActivityResult
 
         val repoRoot = PasswordRepository.getRepositoryDirectory()
-        val subPath = data.getStringExtra("SUB_PATH") ?: return@registerForActivityResult
+        val subPath =
+          data.getStringExtra("SUB_PATH")?.trimStart('/') ?: return@registerForActivityResult
 
-        val gpgIdDir =
-          File(repoRoot, subPath)
-            .let {
-              if (it.isFile() || !it.exists()) it.getParentFile() else it.getAbsoluteFile()
-            }
-            .also {
-              if (!it.exists()) it.mkdirs() // should not be necessary
-            }
+        lifecycleScope.launch {
+          withContext(dispatcherProvider.io()) {
+            val gpgIdDir =
+              repoRoot
+                .resolve(subPath)
+                .let {
+                  if (it.isFile() || !it.exists()) it.getParentFile() else it.getAbsoluteFile()
+                }
+                .also {
+                  if (!it.exists()) it.mkdirs() // should not be necessary
+                }
 
-        File(gpgIdDir, ".gpg-id")?.let {
-          it.writeText(selectedKeyId + "\n")
-          runBlocking {
-            commitChange(
-              getString(
-                R.string.git_commit_gpg_id,
-                getString(R.string.app_name),
-              )
-            )
+            val gpgIdentifierFile = gpgIdDir.resolve(".gpg-id")
+            gpgIdentifierFile.writeText(selectedKeyId + "\n")
+            PasswordRepository.getRelativePath(gpgIdDir.absolutePath, repoRoot.absolutePath).let {
+              commitChange(getString(R.string.git_commit_gpg_id, if (it.isEmpty()) "/" else it))
+            }
           }
           onKeyListCallback?.invoke()
-        } ?: return@registerForActivityResult
+        }
       } else {
         finish()
       }

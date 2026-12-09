@@ -19,6 +19,7 @@ import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.databinding.FragmentKeySelectionBinding
 import app.passwordstore.injection.prefs.SettingsPreferences
 import app.passwordstore.ui.pgp.PGPKeyListActivity
+import app.passwordstore.util.coroutines.DispatcherProvider
 import app.passwordstore.util.extensions.commitChange
 import app.passwordstore.util.extensions.finish
 import app.passwordstore.util.extensions.snackbar
@@ -29,12 +30,15 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @AndroidEntryPoint
 class KeySelectionFragment : Fragment(R.layout.fragment_key_selection) {
 
+  @Inject lateinit var dispatcherProvider: DispatcherProvider
   @Inject @SettingsPreferences lateinit var settings: SharedPreferences
   private val binding by viewBinding(FragmentKeySelectionBinding::bind)
+
   private val gpgKeySelectAction =
     registerForActivityResult(StartActivityForResult()) { result ->
       if (result.resultCode == AppCompatActivity.RESULT_OK) {
@@ -42,12 +46,20 @@ class KeySelectionFragment : Fragment(R.layout.fragment_key_selection) {
         val selectedKeyId =
           data.getStringExtra(PGPKeyListActivity.EXTRA_SELECTED_KEY)
             ?: return@registerForActivityResult
+
         lifecycleScope.launch {
-          val gpgIdentifierFile = PasswordRepository.getRepositoryDirectory().resolve(".gpg-id")
-          gpgIdentifierFile.writeText(selectedKeyId + "\n")
-          settings.edit { putBoolean(PreferenceKeys.REPOSITORY_INITIALIZED, true) }
-          requireActivity()
-            .commitChange(getString(R.string.git_commit_gpg_id, getString(R.string.app_name)))
+          withContext(dispatcherProvider.io()) {
+            val gpgIdentifierFile = PasswordRepository.getRepositoryDirectory().resolve(".gpg-id")
+            gpgIdentifierFile.writeText(selectedKeyId + "\n")
+            settings.edit { putBoolean(PreferenceKeys.REPOSITORY_INITIALIZED, true) }
+            val parent =
+              requireNotNull(gpgIdentifierFile.parent) { "The parent path must not be null" }
+            val repoPath = PasswordRepository.getRepositoryDirectory().absolutePath
+            PasswordRepository.getRelativePath(parent, repoPath).let {
+              requireActivity()
+                .commitChange(getString(R.string.git_commit_gpg_id, if (it.isEmpty()) "/" else it))
+            }
+          }
           finish()
         }
       } else {

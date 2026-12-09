@@ -77,8 +77,11 @@ class AutofillDecryptActivity : BasePGPActivity() {
       intent?.getBooleanExtra(EXTRA_SEARCH_ACTION, true) ?: throw NullPointerException()
     action = if (isSearchAction) AutofillAction.Search else AutofillAction.Match
     logcat { action.toString() }
-    requireDecryptionKeysExist(PasswordRepository.getParentPath(filePath, repositoryPath)) { ids ->
-      getPersistentAndDecrypt(ids, action = "autofill")
+    requireKeysExist {
+      requireDecryptionKeysExist(PasswordRepository.getParentPath(filePath, repositoryPath)) { ids
+        ->
+        getPersistentAndDecrypt(ids, action = "autofill")
+      }
     }
   }
 

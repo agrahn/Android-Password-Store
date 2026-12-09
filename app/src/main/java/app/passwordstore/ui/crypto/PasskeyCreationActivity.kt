@@ -443,17 +443,19 @@ class PasskeyCreationActivity : BasePGPActivity() {
             }
             .show()
         } else {
-          requireEncryptionKeysExist(binding.directory.text.toString()) { ids ->
-            // biometric auth needed for passkey creation
-            if (!editing)
-              BiometricAuthenticator.authenticate(this, allowPin = true) { result ->
-                when (result) {
-                  is Result.Success -> encrypt(ids)
-                  is Result.Retry -> {}
-                  else -> finish()
+          requireKeysExist {
+            requireEncryptionKeysExist(binding.directory.text.toString()) { ids ->
+              // biometric auth needed for passkey creation
+              if (!editing)
+                BiometricAuthenticator.authenticate(this, allowPin = true) { result ->
+                  when (result) {
+                    is Result.Success -> encrypt(ids)
+                    is Result.Retry -> {}
+                    else -> finish()
+                  }
                 }
-              }
-            else encrypt(ids)
+              else encrypt(ids)
+            }
           }
         }
       }

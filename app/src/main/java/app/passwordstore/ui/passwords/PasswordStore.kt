@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MenuItem.OnActionExpandListener
@@ -19,7 +18,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.SearchView.OnQueryTextListener
 import androidx.core.content.edit
@@ -42,7 +40,6 @@ import app.passwordstore.ui.dialogs.FolderCreationDialogFragment
 import app.passwordstore.ui.folderselect.SelectFolderActivity
 import app.passwordstore.ui.git.base.BaseGitActivity
 import app.passwordstore.ui.onboarding.activity.OnboardingActivity
-import app.passwordstore.ui.pgp.PGPKeyListActivity
 import app.passwordstore.ui.settings.SettingsActivity
 import app.passwordstore.util.autofill.AutofillMatcher
 import app.passwordstore.util.extensions.base64
@@ -71,7 +68,6 @@ import java.nio.file.Paths
 import javax.inject.Inject
 import kotlin.io.path.nameWithoutExtension
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import logcat.LogPriority.ERROR
 import logcat.LogPriority.INFO
@@ -90,22 +86,6 @@ class PasswordStore : BaseGitActivity() {
 
   private val binding by viewBinding(ActivityPwdstoreBinding::inflate)
   private val model: SearchableRepositoryViewModel by viewModels()
-
-  private val gpgKeySelectAction =
-    registerForActivityResult(StartActivityForResult()) { result ->
-      if (result.resultCode == AppCompatActivity.RESULT_OK) {
-        val data = result.data ?: return@registerForActivityResult
-        val selectedKeyId =
-          data.getStringExtra(PGPKeyListActivity.EXTRA_SELECTED_KEY)
-            ?: return@registerForActivityResult
-        val gpgIdentifierFile = File(currentDir.absolutePath, ".gpg-id")
-        gpgIdentifierFile.writeText(selectedKeyId + "\n")
-        runBlocking {
-          commitChange(getString(R.string.git_commit_gpg_id, getString(R.string.app_name)))
-        }
-        refreshPasswordList()
-      }
-    }
 
   private val listRefreshAction =
     registerForActivityResult(StartActivityForResult()) { result ->
@@ -543,7 +523,7 @@ class PasswordStore : BaseGitActivity() {
    * @param oldCategory The category to change its name
    */
   private fun renameCategory(oldCategory: PasswordItem) {
-    val binding = FolderDialogFragmentBinding.inflate(LayoutInflater.from(this))
+    val binding = FolderDialogFragmentBinding.inflate(layoutInflater)
 
     binding.folderDialogMessage.run {
       setText(getString(R.string.message_rename_folder, oldCategory.name))
@@ -559,16 +539,16 @@ class PasswordStore : BaseGitActivity() {
         .create()
 
     fun rename() {
-      val destName = binding.folderNameText.text?.toString()
-      if (destName.isNullOrEmpty() || destName.trim('/').isEmpty()) return@rename
-
-      val dest = File(destName)
+      val newName = binding.folderNameText.text?.toString()
+      if (newName.isNullOrEmpty() || newName.trim('/').isEmpty()) return@rename
 
       val newCategory =
-        if (dest.isAbsolute()) {
-          PasswordRepository.getRepositoryDirectory().resolve(destName.trimStart('/'))
-        } else {
-          oldCategory.file.parentFile?.resolve(dest) ?: return@rename
+        File(newName).let { dest ->
+          if (dest.isAbsolute()) {
+            PasswordRepository.getRepositoryDirectory().resolve(newName.trimStart('/'))
+          } else {
+            oldCategory.file.parentFile?.resolve(dest) ?: return@rename
+          }
         }
 
       val errorRes =

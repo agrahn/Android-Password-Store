@@ -43,10 +43,10 @@
   <string name="git_commit_edit_text">Bestehendes Passwort %1$s in Android Password Store bearbeitet</string>
   <string name="git_commit_add_passkey_text">Neuen Passkey %1$s mit Android Password Store hinzugefügt</string>
   <string name="git_commit_edit_passkey_text">Bestehenden Passkey %1$s in Android Password Store bearbeitet</string>
-  <string name="git_commit_remove_text">%1$s aus Android Password Store entfernt</string>
+  <string name="git_commit_remove_text">%1$s in Android Password Store entfernt</string>
   <string name="git_commit_move_text">%1$s in %2$s umbenannt</string>
   <string name="git_commit_move_multiple_text">Mehrere Passwörter nach %1$s verschoben</string>
-  <string name="git_commit_gpg_id">Initialisiere PGP-IDs in %1$s.</string>
+  <string name="git_commit_gpg_id">PGP-IDs in %1$s in Android Password Store initialisiert</string>
 
   <!-- PGPHandler -->
   <string name="clipboard_copied_text">In die Zwischenablage kopiert.</string>

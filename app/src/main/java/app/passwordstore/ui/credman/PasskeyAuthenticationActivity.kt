@@ -87,8 +87,10 @@ class PasskeyAuthenticationActivity : BasePGPActivity() {
           return
         }
 
-    requireDecryptionKeysExist(PasswordRepository.getParentPath(passkeyPath, repoPath)) { ids ->
-      getPersistentAndDecrypt(ids, action = "passkey")
+    requireKeysExist {
+      requireDecryptionKeysExist(PasswordRepository.getParentPath(passkeyPath, repoPath)) { ids ->
+        getPersistentAndDecrypt(ids, action = "passkey")
+      }
     }
   }
 
