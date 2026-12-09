@@ -111,8 +111,8 @@ class FolderCreationDialogFragment : DialogFragment() {
       when {
         !newFolder.isInsideRepository() ->
           getString(R.string.message_error_destination_outside_repo)
-        newFolder.isFile -> getString(R.string.folder_creation_err_file_exists)
         newFolder.isDirectory -> getString(R.string.folder_creation_err_folder_exists)
+        newFolder.exists() -> getString(R.string.folder_creation_err_file_exists)
         else -> null
       }
     if (binding.folderNameContainer.error != null) return

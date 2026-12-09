@@ -535,29 +535,14 @@ class PasswordStore : BaseGitActivity() {
     passwordMoveAction.launch(intent)
   }
 
-  enum class CategoryRenameError(val resource: Int) {
-    None(0),
-    FolderExists(R.string.folder_creation_err_folder_exists),
-    FileExists(R.string.folder_creation_err_file_exists),
-    DestinationOutsideRepo(R.string.message_error_destination_outside_repo),
-  }
-
   /**
    * Prompt the user with a new category name to assign, if the new category forms/leads a path
    * (i.e. contains "/"), intermediate directories will be created and new category will be placed
    * inside.
    *
    * @param oldCategory The category to change its name
-   * @param error Determines whether to show an error to the user in the alert dialog, this error
-   *   may be due to the new category the user entered already exists or the field was empty or the
-   *   destination path is outside the repository
-   * @see [CategoryRenameError]
-   * @see [isInsideRepository]
    */
-  private fun renameCategory(
-    oldCategory: PasswordItem,
-    error: CategoryRenameError = CategoryRenameError.None,
-  ) {
+  private fun renameCategory(oldCategory: PasswordItem) {
     val binding = FolderDialogFragmentBinding.inflate(LayoutInflater.from(this))
 
     binding.folderDialogMessage.run {
@@ -581,48 +566,49 @@ class PasswordStore : BaseGitActivity() {
 
       val newCategory =
         if (dest.isAbsolute()) {
-          oldCategory.file.parentFile?.resolve(dest) ?: return@rename
-        } else {
           PasswordRepository.getRepositoryDirectory().resolve(destName.trimStart('/'))
+        } else {
+          oldCategory.file.parentFile?.resolve(dest) ?: return@rename
         }
 
-      val error =
+      val errorRes =
         when {
-          !newCategory.isInsideRepository() -> CategoryRenameError.DestinationOutsideRepo
-          newCategory.isDirectory() -> CategoryRenameError.FolderExists
-          newCategory.exists() -> CategoryRenameError.FileExists
-          else -> CategoryRenameError.None
+          !newCategory.isInsideRepository() -> R.string.message_error_destination_outside_repo
+          newCategory.isDirectory() -> R.string.folder_creation_err_folder_exists
+          newCategory.exists() -> R.string.folder_creation_err_file_exists
+          else -> 0
         }
 
-      if (error != CategoryRenameError.None) {
-        binding.folderNameContainer.error = getString(error.resource)
-      } else {
-        lifecycleScope.launch(dispatcherProvider.io()) {
-          moveFile(oldCategory.file, newCategory)
+      if (errorRes > 0) {
+        binding.folderNameContainer.error = getString(errorRes)
+        return@rename
+      }
 
-          // associate the new category with the last category's timestamp in
-          // history
-          val timestamp = passwordHistory.getString(oldCategory.file.absolutePath.base64())
-          if (timestamp != null) {
-            passwordHistory.edit {
-              remove(oldCategory.file.absolutePath.base64())
-              putString(newCategory.absolutePath.base64(), timestamp)
-            }
+      lifecycleScope.launch(dispatcherProvider.io()) {
+        moveFile(oldCategory.file, newCategory)
+
+        // associate the new category with the last category's timestamp in
+        // history
+        val timestamp = passwordHistory.getString(oldCategory.file.absolutePath.base64())
+        if (timestamp != null) {
+          passwordHistory.edit {
+            remove(oldCategory.file.absolutePath.base64())
+            putString(newCategory.absolutePath.base64(), timestamp)
           }
+        }
 
-          commitChange(
-            getString(
-              R.string.git_commit_move_text,
-              oldCategory.name,
-              newCategory.name,
-            )
+        commitChange(
+          getString(
+            R.string.git_commit_move_text,
+            oldCategory.name,
+            newCategory.name,
           )
+        )
 
-          withContext(dispatcherProvider.main()) {
-            updateFabSync()
-            refreshPasswordList()
-            dialog.dismiss()
-          }
+        withContext(dispatcherProvider.main()) {
+          updateFabSync()
+          refreshPasswordList()
+          dialog.dismiss()
         }
       }
     }
