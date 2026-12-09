@@ -412,7 +412,7 @@
   <!-- SSH port validation -->
   <string name="ssh_scheme_needed_title">Möglicherweise inkorrekte URL</string>
   <string name="git_scheme_disallowed_title">Es wird davon abgeraten, das git://-Protokoll zu nutzen</string>
-  <string name="git_scheme_disallowed_message">Das Git-Protokoll des Git-Daemons unterstützt keine verschlüsselten Verbindungen und ist für einen sicheren Betrieb nicht geeignet.</string>
+  <string name="git_scheme_disallowed_message">Das Git-Protokoll des Git-Daemons bietet keine Transportverschlüsselung und ist für den sicheren Betrieb ungeeignet.</string>
 
   <!-- Proxy configuration activity -->
   <string name="activity_proxy_label">Proxy-Einstellungen</string>
