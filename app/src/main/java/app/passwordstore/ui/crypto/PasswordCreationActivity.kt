@@ -48,6 +48,7 @@ import app.passwordstore.util.extensions.enableEdgeToEdgeView
 import app.passwordstore.util.extensions.getString
 import app.passwordstore.util.extensions.isInsideRepository
 import app.passwordstore.util.extensions.snackbar
+import app.passwordstore.util.extensions.substringBefore
 import app.passwordstore.util.extensions.toByteArray
 import app.passwordstore.util.extensions.unsafeLazy
 import app.passwordstore.util.extensions.viewBinding
@@ -603,12 +604,10 @@ class PasswordCreationActivity : BasePGPActivity() {
           // Additionally, if we were editing and the incoming and outgoing
           // file paths differ, it means we renamed. Ensure that the target
           // doesn't already exist to prevent an accidental overwrite.
-          if (
-            (!editing ||
-              (editing &&
-                "${fullPath.trimEnd('/')}/$suggestedName.gpg" !=
-                  passwordFile.absolutePathString())) && passwordFile.exists()
-          ) {
+          val editPathChanged =
+            editing &&
+              "${fullPath.trimEnd('/')}/$suggestedName.gpg" != passwordFile.absolutePathString()
+          if ((!editing || editPathChanged) && passwordFile.exists()) {
             snackbar(message = getString(R.string.password_creation_duplicate_error))
             return@runCatching
           }
@@ -653,13 +652,17 @@ class PasswordCreationActivity : BasePGPActivity() {
           editExtra?.wipe()
 
           val commitMessageRes =
-            if (editing) R.string.git_commit_edit_text else R.string.git_commit_add_text
+            if (!editing || editPathChanged) R.string.git_commit_add_text
+            else R.string.git_commit_edit_text
 
           lifecycleScope.launch {
             commitChange(
                 resources.getString(
                   commitMessageRes,
-                  "/"+PasswordRepository.getLongName(fullPath, repoPath, editName),
+                  PasswordRepository.getRelativePath(
+                    passwordFile.absolutePathString().substringBefore(Regex("\\.gpg$")),
+                    repoPath,
+                  ),
                 )
               )
               .onOk {
