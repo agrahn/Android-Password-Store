@@ -160,13 +160,13 @@ class PasswordStore : BaseGitActivity() {
             val source = File(filesToMove[0])
             val basename = source.nameWithoutExtension
             val sourceLongName =
-              PasswordRepository.getLongName(
+              "/" + PasswordRepository.getLongName(
                 requireNotNull(source.parent) { "$basename has no parent" },
                 repositoryPath,
                 basename,
               )
             val destinationLongName =
-              PasswordRepository.getLongName(target.absolutePath, repositoryPath, basename)
+              "/" + PasswordRepository.getLongName(target.absolutePath, repositoryPath, basename)
             withContext(dispatcherProvider.main()) {
               commitChange(
                 getString(
@@ -494,7 +494,7 @@ class PasswordStore : BaseGitActivity() {
         AutofillMatcher.updateMatches(applicationContext, delete = filesToDelete)
         val fmt =
           selectedItems.joinToString(separator = ", ") { item ->
-            item.file.toRelativeString(PasswordRepository.getRepositoryDirectory())
+            "/" + item.file.toRelativeString(PasswordRepository.getRepositoryDirectory())
           }
         lifecycleScope.launch {
           commitChange(getString(R.string.git_commit_remove_text, fmt))
@@ -577,11 +577,15 @@ class PasswordStore : BaseGitActivity() {
           }
         }
 
+logcat{"+++++++++++++++++++++++++++++++++++++++++++++++++++++++"}
+logcat{"${PasswordRepository.getRepositoryDirectory().absolutePath}"}
+logcat{"${newCategory.absolutePath}"}
+logcat{"+++++++++++++++++++++++++++++++++++++++++++++++++++++++"}
         commitChange(
           getString(
             R.string.git_commit_move_text,
-            oldCategory.name,
-            newCategory.name,
+            "/" + oldCategory.longName,
+            PasswordRepository.getRelativePath(PasswordRepository.getRepositoryDirectory().absolutePath, newCategory.absolutePath),
           )
         )
 

@@ -659,7 +659,7 @@ class PasswordCreationActivity : BasePGPActivity() {
             commitChange(
                 resources.getString(
                   commitMessageRes,
-                  PasswordRepository.getLongName(fullPath, repoPath, editName),
+                  "/"+PasswordRepository.getLongName(fullPath, repoPath, editName),
                 )
               )
               .onOk {

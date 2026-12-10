@@ -635,7 +635,7 @@ class PasskeyCreationActivity : BasePGPActivity() {
             commitChange(
                 resources.getString(
                   commitMessageRes,
-                  directory.text.toString().trim().trim('/') + "/" + credentialHexId.take(8) + "…",
+                  directory.text.toString().trimEnd('/') + "/" + credentialHexId.take(8) + "…",
                 )
               )
               .onOk {
