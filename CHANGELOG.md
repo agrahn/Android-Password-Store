@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file
 
 - Allow existing, external password directory, Device › PasswordStore › store, that is not backed by Git
 - PGP key look-up from `.gpg-id` content by user ID substring match (`substr`, `*substr`) and by partial match on email address (`@email_substr`); see `info gnupg` -> `How to Specify a User Id.`
+- sshj configuration with PQC mlkem768x25519-sha256 ssh key exchange algorithm
 
 ## [2.1.1] - 2026-11-13
 
