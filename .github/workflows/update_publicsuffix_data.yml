@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Setup build environment
-        uses: agrahn/android-password-store/.github/reusable-workflows/setup-gradle@8c172aa00e7ed769dda445d7834940c2b9094ed0 # develop
+        uses: agrahn/android-password-store/.github/reusable-workflows/setup-gradle@ab13e1c762f035aa0d1c5140243bcbf47d12d09c # develop
 
       - name: Download new publicsuffix data
         shell: bash
