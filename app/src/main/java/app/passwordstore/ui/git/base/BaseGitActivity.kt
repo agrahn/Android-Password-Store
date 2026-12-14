@@ -121,17 +121,18 @@ abstract class BaseGitActivity : AppCompatActivity() {
                   else -> 22
                 }
               }
+
           val socketFactory = SocketFactory.getDefault()
           val socket = socketFactory.createSocket()
-          if (!socket.isConnected()) {
-            snackbar =
-              snackbar(
-                message = resources.getString(R.string.git_operation_running),
-                length = Snackbar.LENGTH_INDEFINITE,
-              )
-            withContext(dispatcherProvider.io()) {
-              socket.connect(InetSocketAddress(host, port), 5000)
-            }
+
+          snackbar =
+            snackbar(
+              message = resources.getString(R.string.git_operation_running),
+              length = Snackbar.LENGTH_INDEFINITE,
+            )
+
+          withContext(dispatcherProvider.io()) {
+            socket.connect(InetSocketAddress(host, port), 5000)
           }
         }
           .onOk {
