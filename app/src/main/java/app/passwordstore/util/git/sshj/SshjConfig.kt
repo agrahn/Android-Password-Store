@@ -25,6 +25,7 @@ import net.schmizz.sshj.transport.kex.Curve25519SHA256.FactoryLibSsh
 import net.schmizz.sshj.transport.kex.DHGexSHA256
 import net.schmizz.sshj.transport.kex.ECDHNistP
 import net.schmizz.sshj.transport.kex.MLKEM768X25519SHA256
+import net.schmizz.sshj.transport.kex.SNTRUP761X25519SHA512
 import net.schmizz.sshj.transport.random.JCERandom
 import net.schmizz.sshj.transport.random.SingletonRandomFactory
 import net.schmizz.sshj.userauth.keyprovider.OpenSSHKeyFile
@@ -91,6 +92,7 @@ class SshjConfig : ConfigImpl() {
     keyExchangeFactories =
       listOf(
         MLKEM768X25519SHA256.Factory(),
+        SNTRUP761X25519SHA512.Factory(),
         Curve25519SHA256.Factory(),
         FactoryLibSsh(),
         ECDHNistP.Factory521(),
@@ -107,6 +109,9 @@ class SshjConfig : ConfigImpl() {
   private fun initKeyAlgorithms() {
     keyAlgorithms =
       listOf(
+        KeyAlgorithms.MLDSA44(),
+        KeyAlgorithms.MLDSA65(),
+        KeyAlgorithms.MLDSA87(),
         KeyAlgorithms.SSHRSACertV01(),
         KeyAlgorithms.EdDSA25519(),
         KeyAlgorithms.ECDSASHANistp521(),
