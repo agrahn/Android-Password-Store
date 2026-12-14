@@ -1,4 +1,4 @@
-149962
+150540
 119
 *.001.test.code-builder-stg.platform.salesforce.com
 *.0e.vc
@@ -258,6 +258,7 @@
 *.sa-east-1.cs.amazonlightsail.com
 *.sa-east-1.rds.amazonaws.com
 *.sapporo.jp
+*.sbox.sh
 *.sch.uk
 *.sendai.jp
 *.services.clever-cloud.com
@@ -536,6 +537,7 @@ agano.niigata.jp
 agdenes.no
 agematsu.nagano.jp
 agency
+agent37.app
 agental.site
 agents.aero
 agilevibes.app
@@ -724,6 +726,8 @@ ap-northeast-3.elasticbeanstalk.com
 ap-south-1.elasticbeanstalk.com
 ap-south-2.elasticbeanstalk.com
 ap-southeast-1.elasticbeanstalk.com
+ap-southeast-2.convex.cloud
+ap-southeast-2.convex.site
 ap-southeast-2.elasticbeanstalk.com
 ap-southeast-3.elasticbeanstalk.com
 ap-southeast-4.elasticbeanstalk.com
@@ -736,6 +740,7 @@ ap.it
 ap.leg.br
 ap.ngrok.io
 ap.vn
+apac.smithbox.dev
 aparecida.br
 apartments
 api.br
@@ -762,6 +767,7 @@ apps.aos.quanticxusercontent.com
 apps.devs.ai
 apps.fbsbx.com
 apps.lair.io
+apps.mistral.run
 appspacehosted.com
 appspaceusercontent.com
 appspot.com
@@ -971,6 +977,7 @@ awaji.hyogo.jp
 aws
 aws-gov.databricksapps.us
 aws.databricksapps.com
+aws.smithbox.dev
 awsapps.com
 awsglobalaccelerator.com
 ax
@@ -988,6 +995,7 @@ azure
 azure-api.net
 azure-api.us
 azure-mobile.net
+azure.smithbox.dev
 azureedge.net
 azurefd.net
 azurestaticapps.net
@@ -1403,6 +1411,8 @@ c.se
 c01.kr
 c66.me
 ca
+ca-central-1.convex.cloud
+ca-central-1.convex.site
 ca-central-1.elasticbeanstalk.com
 ca-west-1.elasticbeanstalk.com
 ca.eu.org
@@ -1702,6 +1712,7 @@ cloud-ip.cc
 cloud.fedoraproject.org
 cloud.goog
 cloud.interhostsolutions.be
+cloud.mistral.run
 cloud.modelence.app
 cloud.nospamproxy.com
 cloud.run
@@ -1850,6 +1861,7 @@ codepen.app
 codepen.dev
 codes
 codespot.com
+codigate.app
 coffee
 cog.mi.us
 col.ng
@@ -2112,6 +2124,7 @@ csx.cc
 ct.it
 ct.us
 ctfcloud.net
+ctfd.io
 cu
 cue.ec
 cuiaba.br
@@ -2634,6 +2647,7 @@ education
 educator.aero
 edugit.io
 ee
+ee.cd
 ee.eu.org
 eek.jp
 eero-stage.online
@@ -2859,6 +2873,8 @@ eu.ngrok.io
 eu.org
 eu.platform.sh
 eu.pythonanywhere.com
+eu.smithbox.dev
+eu.vesence.app
 eu1-plenit.com
 eun.eg
 eureka.zone
@@ -3107,6 +3123,7 @@ fr-par-2.baremetal.scw.cloud
 fr.eu.org
 fr.it
 fra1-de.cloudjiffy.net
+frame.awenusercontent.com
 frame.claudeusercontent.com
 framer.ai
 framer.app
@@ -3149,6 +3166,9 @@ friuliveneziagiulia.it
 friulivgiulia.it
 frl
 frmr.app
+frmr.build
+frmr.link
+frmr.run
 frogans
 frogn.no
 froland.no
@@ -3352,6 +3372,7 @@ george
 georgia.su
 germanynorth-01.azurewebsites.net
 germanywestcentral-01.azurewebsites.net
+getadri.app
 getmyip.com
 gets-it.net
 gf
@@ -3860,6 +3881,7 @@ her.jp
 herad.no
 hercules-dev.com
 here
+here-apps.io
 here-for-more.info
 here.now
 hermes
@@ -4035,6 +4057,7 @@ hosted-by-files.com
 hostedpi.com
 hosting
 hosting-cluster.nl
+hosting.agentlab.run
 hostney.app
 hostney.cloud
 hostyhosting.io
@@ -4317,6 +4340,7 @@ int.ru
 int.tj
 int.ve
 int.vn
+int.yt
 international
 internet-dns.de
 internet.in
@@ -4439,6 +4463,7 @@ is-very-sweet.org
 is-with-theband.com
 is.eu.org
 is.gov.pl
+is.here.io
 is.it
 isa-geek.com
 isa-geek.net
@@ -5210,6 +5235,7 @@ lamborghini
 lamdong.vn
 lamer
 lanbib.se
+lancert.dev
 land
 land-4-sale.us
 landrover
@@ -5472,6 +5498,7 @@ lugansk.ua
 lugs.org.uk
 luhansk.ua
 lukow.pl
+lumi.ing
 lund.no
 lundbeck
 lunner.no
@@ -6063,6 +6090,7 @@ mydns.jp
 mydns.tw
 mydns.vc
 mydobiss.com
+mydoo.page
 myds.me
 myeffect.net
 myfast.host
@@ -6276,6 +6304,7 @@ nec
 nedre-eiker.no
 needle.run
 nemuro.hokkaido.jp
+neolo.app
 nerdpol.ovh
 nerima.tokyo.jp
 nes.akershus.no
@@ -6684,7 +6713,6 @@ nt.ca
 nt.edu.au
 nt.no
 nt.ro
-ntdll.top
 ntr.br
 ntr.ec
 ntt
@@ -6853,9 +6881,11 @@ on-web.fr
 on.biz.ng
 on.ca
 on.expo.app
+on.spaceapp.dev
 on.staging.expo.app
 on.vn
 onagawa.miyagi.jp
+onamp.dev
 oncilla.mythic-beasts.com
 ondigitalocean.app
 one
@@ -8476,6 +8506,7 @@ shiogama.miyagi.jp
 shiojiri.nagano.jp
 shioya.tochigi.jp
 ship.place
+shipo.dev
 shipstatic.com
 shiptoday.app
 shiptoday.build
@@ -8611,6 +8642,7 @@ small-web.org
 smart
 smartlabeling.scw.cloud
 smile
+smithbox.dev
 smola.no
 smushcdn.com
 smøla.no
@@ -9109,6 +9141,7 @@ thd
 the.br
 theater
 theatre
+thefusebase.app
 theshop.jp
 theworkpc.com
 thick.jp
@@ -9555,6 +9588,7 @@ unjarga.no
 unjárga.no
 unnan.shimane.jp
 uno
+unrent.page
 unusualperson.com
 unzen.nagasaki.jp
 uol
@@ -9608,6 +9642,7 @@ us.org
 us.platform.sh
 us.reclaim.cloud
 us.ug
+us.vesence.app
 us1-plenit.com
 usa.oita.jp
 user.aseinet.ne.jp
@@ -9615,6 +9650,7 @@ user.party.eus
 user.srcf.net
 user.webaccel.jp
 usercontent.jp
+usercontent.me
 usgovcloudapp.net
 usgovtrafficmanager.net
 ushiku.ibaraki.jp
@@ -9686,6 +9722,7 @@ vanylven.no
 vao.it
 vapor.cloud
 vaporcloud.io
+var.re
 vardo.no
 vardø.no
 varese.it
@@ -9724,6 +9761,7 @@ verran.no
 verse.jp
 versicherung
 versus.jp
+vesence.app
 vestby.no
 vestnes.no
 vestre-slidre.no
@@ -10040,6 +10078,7 @@ wme
 wmflabs.org
 wnext.app
 wodzislaw.pl
+wolkie.dev
 wolomin.pl
 woltlab-demo.com
 woodside
@@ -10072,6 +10111,7 @@ wtf
 wuoz.gov.pl
 wv.us
 www.ro
+wwxx.uk
 wy.us
 wz.io
 wz.org
@@ -10268,6 +10308,7 @@ zt.ua
 zuerich
 zushi.kanagawa.jp
 zw
+zz.ac
 zzo.kr
 ákŋoluokta.no
 álaheadju.no
