@@ -61,8 +61,8 @@ class PasswordDialog : DialogFragment() {
       }
       binding.passwordEditText.apply {
         doOnTextChanged { _, _, _, _ -> binding.passwordField.error = null }
-        setOnKeyListener { _, keyCode, _ ->
-          if (keyCode == KeyEvent.KEYCODE_ENTER) {
+        setOnKeyListener { _, keyCode, keyEvent ->
+          if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
             setPasswordAndDismiss()
             return@setOnKeyListener true
           }

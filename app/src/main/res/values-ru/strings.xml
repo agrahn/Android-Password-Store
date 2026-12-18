@@ -29,10 +29,7 @@
   <string name="move">Переместить</string>
   <string name="edit">Редактировать</string>
   <string name="delete">Удалить</string>
-  <string name="password_exists_title">Пароль уже существует!</string>
-  <string name="password_exists_message">Это перезапишет %1$s на %2$s</string>
   <string name="password_move_error_title">Ошибка при перемещении паролей</string>
-  <string name="password_move_error_message">Не удалось переместить %1$s в %2$s</string>
   <!-- git commits -->
   <string name="git_commit_add_text">Добавлен пароль %1$s из хранилища.</string>
   <string name="git_commit_edit_text">Отредактирован %1$s из хранилища.</string>
@@ -211,8 +208,6 @@
   <string name="pref_show_hidden_summary">Отображать пустые файлы и папки</string>
   <string name="title_create_folder">Создать папку</string>
   <string name="title_rename_folder">Переименовать папку</string>
-  <string name="message_category_error_empty_field">Название категории не может быть пустым</string>
-  <string name="message_category_error_category_exists">Название категории уже существует</string>
   <string name="message_error_destination_outside_repo">Путь должен указывать на область внутри репозитория</string>
   <string name="message_rename_folder">Введите адрес назначения для %1$s</string>
   <string name="button_create">Создать</string>

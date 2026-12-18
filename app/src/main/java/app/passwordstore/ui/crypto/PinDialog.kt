@@ -62,8 +62,12 @@ class PinDialog : DialogFragment() {
           }
           binding.pinField.error = null
         }
-        setOnKeyListener { _, keyCode, _ ->
-          if (keyCode == KeyEvent.KEYCODE_ENTER && pinLength >= 4) {
+        setOnKeyListener { _, keyCode, keyEvent ->
+          if (
+            keyCode == KeyEvent.KEYCODE_ENTER &&
+              keyEvent.getAction() == KeyEvent.ACTION_DOWN &&
+              pinLength >= 4
+          ) {
             setPinAndDismiss()
             return@setOnKeyListener true // return true to consume Enter
           }

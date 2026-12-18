@@ -75,7 +75,7 @@ fun String.base64(): String {
 }
 
 fun String.substringBefore(delimiter: Regex, missingDelimiterValue: String = this): String =
-  delimiter.find(this)?.value?.let { substringBefore(it) } ?: missingDelimiterValue
+  delimiter.find(this)?.let { this.substring(0, it.range.first) } ?: missingDelimiterValue
 
 fun CharArray.wipe() {
   fill('\u0000')

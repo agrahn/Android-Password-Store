@@ -31,10 +31,7 @@
   <string name="move">Taşı</string>
   <string name="edit">Düzenle</string>
   <string name="delete">Sil</string>
-  <string name="password_exists_title">Şifre zaten mevcut!</string>
-  <string name="password_exists_message">Bu işlem, %1$s üzerine %2$s yazacaktır.</string>
   <string name="password_move_error_title">Şifreleri taşırken hata oluştu</string>
-  <string name="password_move_error_message">%1$s, %2$s konumuna taşınamadı</string>
 
   <!-- git commits -->
   <string name="git_commit_add_text">%1$s için oluşturulan şifre Android Password Store kullanılarak eklendi.</string>
@@ -250,8 +247,6 @@
   <string name="pref_show_hidden_summary">Şifre olmayan dosyaları ve dizinleri şifre listesine dahil et</string>
   <string name="title_create_folder">Klasör oluştur</string>
   <string name="title_rename_folder">Klasörü yeniden adlandır</string>
-  <string name="message_category_error_empty_field">Kategori adı boş bırakılamaz</string>
-  <string name="message_category_error_category_exists">Kategori adı zaten mevcut</string>
   <string name="message_error_destination_outside_repo">Hedef, depo içinde olmalıdır</string>
   <string name="message_rename_folder">%1$s için hedefi girin</string>
   <string name="button_create">Oluştur</string>

@@ -155,7 +155,7 @@ abstract class BaseGitActivity : AppCompatActivity() {
                   .setPositiveButton(R.string.git_local_network_permission_grant) { _, _ ->
                     requestLocalNetworkLauncher.launch(networkPermission)
                   }
-                  .setNegativeButton(R.string.git_local_network_permission_skip) { _, _ ->
+                  .setNegativeButton(R.string.dialog_skip) { _, _ ->
                     localNetworkAccessSetupCompletion?.complete(Unit)
                   }
                   .show()

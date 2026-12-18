@@ -234,8 +234,8 @@ class CredentialFinder(
         }
 
       // Confirm dialog when pressing Enter on the keyboard
-      binding.gitAuthCredential.setOnKeyListener { _, keyCode, _ ->
-        if (keyCode == KeyEvent.KEYCODE_ENTER) {
+      binding.gitAuthCredential.setOnKeyListener { _, keyCode, keyEvent ->
+        if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
           positiveButtonAction()
           dialog.dismiss()
           return@setOnKeyListener true // consume key event (= not display Enter)

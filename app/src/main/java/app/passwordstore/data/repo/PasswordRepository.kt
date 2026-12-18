@@ -159,7 +159,7 @@ object PasswordRepository {
     var relativePath = getRelativePath(fullPath, referencePath)
     return if (relativePath.isNotEmpty() && relativePath != "/") {
       // remove preceding '/'
-      relativePath = relativePath.substring(1)
+      relativePath = relativePath.trimStart('/')
       if (relativePath.endsWith('/')) {
         relativePath + basename
       } else {
