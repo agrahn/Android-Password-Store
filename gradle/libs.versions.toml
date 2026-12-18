@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-androidxActivity = "1.13.0"
+androidxActivity = "1.13.1"
 bouncycastle = "1.87"
 coroutines = "1.11.0"
 serialization = "1.13.0"
