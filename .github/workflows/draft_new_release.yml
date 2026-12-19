@@ -35,7 +35,7 @@ jobs:
           echo "PR_HEAD=release-prep" >> $GITHUB_ENV
 
       - name: Setup build environment
-        uses: agrahn/android-password-store/.github/reusable-workflows/setup-gradle@8c172aa00e7ed769dda445d7834940c2b9094ed0 # develop
+        uses: agrahn/android-password-store/.github/reusable-workflows/setup-gradle@3cf46d6e5ce92b64241e22dd50f5a112f12b8ae6 # develop
         with:
           ref: ${{ env.CHECKOUT_REF }}
 
