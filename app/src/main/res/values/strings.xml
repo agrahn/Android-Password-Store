@@ -527,7 +527,7 @@
   <string name="aes_key_invalidated_dialog_message">A new fingerprint has been registered in the device lock settings since the last use. Make sure it was added by you and not by someone else.</string>
 
   <!-- PIN input -->
-  <string name="pin_entry_hint" translatable="false">PIN</string>
+  <string name="pin_entry_hint">PIN</string>
   <string name="pin_new_entry_title">Set PIN</string>
   <string name="pin_new_entry_description">Your PIN for fast unlocking must be at least 4 digits long.</string>
   <string name="pin_entry_title">PIN verification</string>

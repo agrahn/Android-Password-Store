@@ -551,6 +551,7 @@
   <string name="passkey_caller_user_trust">Der Passkey-Vorgang wurde angehalten, weil die anfragende App %1$s unbekannt ist. Wenn Sie sich der Echtheit der App nicht sicher sind, wählen Sie „Abbrechen“ (empfohlen). Wählen Sie „Vertrauen“, wenn Sie dennoch fortfahren wollen.</string>
   <string name="passkey_caller_relying_party_not_identified">Der Passkey-Vorgang ist fehlgeschlagen, weil die Gegenstelle %1$s nicht identifiziert werden konnte.</string>
   <string name="passkey_caller_missing_asset_links">Der Passkey-Vorgang ist fehlgeschlagen, weil die Gegenstelle %1$s keine Asset-Links (assetlinks.json) bereitstellt.</string>
+  <string name="passkey_caller_request_unsupported">Der Passkey-Vorgang ist fehlgeschlagen, da die Anfrage nicht unterstützt wird.</string>
   <string name="passkey_caller_unknown_failure">Der Passkey-Vorgang ist aus folgendem Grund fehlgeschlagen:\n\n%1$s</string>
   <string name="passkey_caller_dialog_trust">Vertrauen</string>
 </resources>
