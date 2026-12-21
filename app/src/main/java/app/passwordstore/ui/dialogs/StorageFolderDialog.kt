@@ -49,6 +49,7 @@ class StorageFolderDialog : DialogFragment() {
     val dialog = builder.create()
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
     dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+    dialog.setPositiveButton(R.string.dialog_ok, null)
     dialog.setOnShowListener {
       binding.folderNameText.apply {
         doOnTextChanged { name, _, _, _ ->
