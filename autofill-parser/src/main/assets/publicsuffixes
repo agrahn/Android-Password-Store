@@ -1,4 +1,4 @@
-150540
+150700
 119
 *.001.test.code-builder-stg.platform.salesforce.com
 *.0e.vc
@@ -355,7 +355,6 @@
 16-b.it
 180r.com
 1cooldns.com
-1kapp.com
 1sol.pk
 2-d.jp
 2.azurestaticapps.net
@@ -752,13 +751,12 @@ app
 app-ionos.space
 app.amba.host
 app.br
+app.layerbase.tech
 app.os.fedoraproject.org
 app.os.stg.fedoraproject.org
 app.render.com
-appchizi.com
 appengine.flow.ch
 apple
-applinzi.com
 applippli.site
 apps-1and1.com
 apps-1and1.net
@@ -1233,6 +1231,7 @@ bj
 bj.cn
 bjerkreim.no
 bjugn.no
+bkk1.xverstorage.com
 bl.it
 black
 blackbaudcdn.net
@@ -1856,6 +1855,7 @@ cockpit.fr-par.scw.cloud
 cockpit.nl-ams.scw.cloud
 cockpit.pl-waw.scw.cloud
 cocotte.jp
+codara.cloud
 codeberg.page
 codepen.app
 codepen.dev
@@ -2141,6 +2141,7 @@ custom.metacentrum.cz
 customer.mythic-beasts.com
 customer.speedpartner.de
 cutegirl.jp
+cutveysites.com
 cv
 cv.ua
 cw
@@ -4975,6 +4976,7 @@ kiyosato.hokkaido.jp
 kiyose.tokyo.jp
 kiyosu.aichi.jp
 kizu.kyoto.jp
+kk5.uk
 klabu.no
 klepp.no
 kliv.site
@@ -5262,6 +5264,7 @@ law
 law.pro
 law.za
 lawyer
+layerbase.tech
 laz.it
 lazio.it
 lb
@@ -5400,6 +5403,7 @@ littlestar.jp
 live
 live-on.net
 live-website.com
+liveme.page
 living
 livorno.it
 lk
@@ -5414,6 +5418,7 @@ loan
 loans
 loc.cc
 localcert.net
+localhost.cc
 localplayer.dev
 localtonet.com
 locker
@@ -5619,6 +5624,7 @@ matsuzaki.shizuoka.jp
 matta-varjjat.no
 mattel
 mayfirst.info
+mazeusercontent.co
 mazowsze.pl
 mazury.pl
 mb.ca
@@ -5675,6 +5681,7 @@ mediocampidano.it
 medusajs.app
 medusajs.site
 meet
+meetsurge.page
 meguro.tokyo.jp
 mein-iserv.de
 meinforum.net
@@ -5847,7 +5854,6 @@ minokamo.gifu.jp
 minowa.nagano.jp
 mint
 mints.ne.jp
-mircloud.ru
 miren.app
 miren.systems
 misaki.okayama.jp
@@ -6463,7 +6469,6 @@ netflix
 netgamers.jp
 netlib.re
 netlify.app
-nett.to
 network
 neustar
 new
@@ -6885,10 +6890,12 @@ on.spaceapp.dev
 on.staging.expo.app
 on.vn
 onagawa.miyagi.jp
+onakuru.app
 onamp.dev
 oncilla.mythic-beasts.com
 ondigitalocean.app
 one
+one9x.app
 ong
 ong.br
 onga.fukuoka.jp
@@ -7240,6 +7247,7 @@ partners
 parts
 party
 passenger-association.aero
+path.build
 patria.bo
 pavia.it
 pay
@@ -7349,6 +7357,7 @@ pley.games
 plo.ps
 plock.pl
 plumbing
+plurabase.app
 plurinacional.bo
 plus
 pm
@@ -7695,6 +7704,7 @@ richardli
 ricoh
 rieti.it
 rifu.miyagi.jp
+rigaway.app
 riik.ee
 rikubetsu.hokkaido.jp
 rikuzentakata.iwate.jp
@@ -8579,7 +8589,6 @@ simplesite.com.br
 simplesite.gr
 simplesite.pl
 sina
-sinaapp.com
 singles
 siracusa.it
 sirdal.no
@@ -8790,6 +8799,7 @@ static.hf.space
 static.observableusercontent.com
 statichost.page
 staticrun.app
+statikcms.app
 stavanger.no
 stavern.no
 stc
@@ -9467,6 +9477,7 @@ tui
 tul.ec
 tula.su
 tuleap-partners.com
+tun.unrent.page
 tunes
 tunk.org
 tunnelmole.net
@@ -9548,6 +9559,7 @@ uji.kyoto.jp
 ujiie.tochigi.jp
 ujitawara.kyoto.jp
 uk
+uk.app
 uk.cc
 uk.com
 uk.eu.org
@@ -9828,7 +9840,6 @@ vinnica.ua
 vinnytsia.ua
 vip
 vip.jelastic.cloud
-vipsinaapp.com
 virgin
 virtual-user.de
 virtualserver.io
@@ -9898,7 +9909,6 @@ wa.edu.au
 wa.gov.au
 wa.us
 wada.nagano.jp
-wafflecell.com
 wajiki.tokushima.jp
 wajima.ishikawa.jp
 wakasa.fukui.jp
@@ -10062,6 +10072,7 @@ wirechunk.site
 wiredbladehosting.com
 witd.gov.pl
 with.playit.plus
+withamp.app
 withgoogle.com
 withyoutube.com
 wiw.gov.pl
