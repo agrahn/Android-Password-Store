@@ -94,7 +94,7 @@ class AutofillDecryptActivity : BasePGPActivity() {
     val message =
       withContext(dispatcherProvider.default()) { encryptedFile.readBytes().inputStream() }
     val outputStream = ByteArrayOutputStream()
-    val results = repository.decrypt(passphrases, identifiers, message, outputStream)
+    val results = decryptEntry(passphrases, identifiers, message, outputStream)
     val lastResult = results.last()
 
     if (lastResult.second.isOk) {
