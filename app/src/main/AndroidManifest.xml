@@ -21,6 +21,15 @@
     android:name="android.permission.QUERY_ALL_PACKAGES"
     tools:ignore="QueryAllPackagesPermission" />
 
+  <!-- Decryption with an OpenPGP card, e.g. a YubiKey -->
+  <uses-permission android:name="android.permission.NFC" />
+
+  <uses-feature
+    android:name="android.hardware.nfc"
+    android:required="false" />
+  <uses-feature
+    android:name="android.hardware.usb.host"
+    android:required="false" />
   <uses-feature
     android:name="android.hardware.touchscreen"
     android:required="false" />

@@ -48,6 +48,14 @@ File `myKeyForPass.sec.asc` can be directly imported into Password Store via Set
 3. Write down the backup code, then save the backup file to your phone.
 4. Import this backup file into Password Store by navigating to Settings → PGP Settings → Key Manager → <kbd>+</kbd>, and enter the backup code when prompted.
 
+## How-To: Decrypt with an OpenPGP card (YubiKey, Nitrokey, ...)
+
+1. Export the public key, `gpg --armor --export <ID of key used for pass>`, and import the file via Settings → PGP Settings → Key Manager → <kbd>+</kbd>. The secret key stays on the card.
+2. Turn on Settings → PGP Settings → "Decrypt with a security key", or choose "Use security key" when opening an entry.
+3. Open an entry, enter the PIN of the card, then hold the card against the back of the phone or plug it in.
+
+The card is used only if the Key Manager has no secret key for the entry. SSH authentication and commit signing with the card are not supported.
+
 ## Contributing
 
 Issues and pull requests are welcome, but avoid bulky, hard to digest multi-feature contributions, especially AI-generated ones. Refer to the [Changelog](CHANGELOG.md) for the latest fixes and additions.

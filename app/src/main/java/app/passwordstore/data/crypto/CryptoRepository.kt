@@ -16,6 +16,7 @@ import app.passwordstore.crypto.PGPKeyManager
 import app.passwordstore.crypto.PGPainlessCryptoHandler
 import app.passwordstore.injection.prefs.SettingsPreferences
 import app.passwordstore.util.coroutines.DispatcherProvider
+import app.passwordstore.util.crypto.OpenPgpCard
 import app.passwordstore.util.settings.PreferenceKeys
 import com.github.michaelbull.result.filterOk
 import com.github.michaelbull.result.get
@@ -46,6 +47,7 @@ class CryptoRepository
 constructor(
   private val pgpKeyManager: PGPKeyManager,
   private val pgpCryptoHandler: PGPainlessCryptoHandler,
+  private val cardDecryption: OpenPgpCardDecryption,
   private val dispatcherProvider: DispatcherProvider,
   @SettingsPreferences private val settings: SharedPreferences,
 ) {
@@ -68,6 +70,31 @@ constructor(
   fun hasAuthKey(id: PGPIdentifier): Boolean {
     val key = pgpKeyManager.getKeyById(id).get()
     return key != null && KeyUtils.hasAuthKey(key)
+  }
+
+  /**
+   * Whether decrypting for [identifiers] takes an OpenPGP card: the user has opted in to using one,
+   * and the app has public keys but no secret decryption key for them.
+   */
+  fun needsCard(identifiers: List<PGPIdentifier>): Boolean =
+    settings.getBoolean(PreferenceKeys.USE_OPENPGP_CARD, false) &&
+      identifiers.none { hasDecKey(it) } &&
+      identifiers.any { hasKey(it) }
+
+  /** See [OpenPgpCardDecryption.decrypt]. Blocks while talking to the card. */
+  fun decryptWithCard(
+    card: OpenPgpCard,
+    pins: Map<String, CharArray?>,
+    identifiers: List<PGPIdentifier>,
+    encryptedMessage: ByteArrayInputStream,
+    message: ByteArrayOutputStream,
+  ): String {
+    val keys = buildMap {
+      identifiers.forEach { id ->
+        pgpKeyManager.getKeyById(id).get()?.let { put(id.toString(), it) }
+      }
+    }
+    return cardDecryption.decrypt(card, keys, pins, encryptedMessage, message)
   }
 
   fun isPasswordProtected(identifiers: List<PGPIdentifier>, anySubkey: Boolean = false): Boolean {
