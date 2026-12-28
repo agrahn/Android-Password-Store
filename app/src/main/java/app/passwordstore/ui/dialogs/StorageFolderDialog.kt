@@ -5,6 +5,7 @@
 
 package app.passwordstore.ui.dialogs
 
+import android.os.Environment
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
@@ -24,71 +25,87 @@ import app.passwordstore.util.extensions.unsafeLazy
 import app.passwordstore.util.settings.PreferenceKeys
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
-import android.os.Environment
 import androidx.appcompat.app.AlertDialog
 
 /** [DialogFragment] to request name for a new, external storage folder from the user */
 class StorageFolderDialog : DialogFragment() {
 
+  @Inject lateinit var dispatcherProvider: DispatcherProvider
   private val binding by unsafeLazy { FolderDialogFragmentBinding.inflate(layoutInflater) }
-  private var isError: Boolean = false
-  private var toBeGitBacked: Boolean = false
+  private lateinit var newFolder: File
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    isCancelable = false // disable tapping BACK / fragment cancel
+  }
 
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
     val builder = MaterialAlertDialogBuilder(requireContext())
     builder.setView(binding.root)
     builder.setTitle(R.string.title_create_folder)
-
+    builder.setPositiveButton(R.string.dialog_ok, null)
+    builder.setNegativeButton(R.string.dialog_cancel) { _, _ -> dismiss() }
     binding.newFolderSetGpgKey.setText(R.string.new_folder_git_backed)
 
-    binding.setGpgKey.apply {
-      setOnCheckedChangeListener { _, isChecked -> toBeGitBacked = isChecked }
-    }
-
-    builder.setPositiveButton(android.R.string.ok) { _, _ -> setStorageDirNameAndDismiss() }
     val dialog = builder.create()
+    dialog.setCanceledOnTouchOutside(false)
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-    dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
-    dialog.setPositiveButton(R.string.dialog_ok, null)
+
     dialog.setOnShowListener {
+      dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { lifecycleScope.launch { createDirectory() } }
       binding.folderNameText.apply {
-        doOnTextChanged { name, _, _, _ ->
-          if(name != null && name.length > 0) {
-            if(Environment.getExternalStorageDirectory().resolve("PasswordStore").resolve(name).exists()) {
-              binding.folderNameContainer.error = getString(R.string.folder_creation_err_name_in_use)
-              dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
-            } else {
-              binding.folderNameContainer.error = null
-              dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
-            }  
-          } else{
-            binding.folderNameContainer.error = null
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+	    doOnTextChanged { _, _, _, _ -> binding.folderNameContainer.error = null }
+        setOnKeyListener { _, keyCode, keyEvent ->
+          if (
+            keyCode == KeyEvent.KEYCODE_ENTER &&
+              keyEvent.getAction() == KeyEvent.ACTION_DOWN
+          ) {
+            lifecycleScope.launch { createDirectory() }
+            return@setOnKeyListener true // return true to consume Enter
           }
+          false
         }
-      }
+	  }	
     }
 
     return dialog
   }
 
-  private fun setStorageDirNameAndDismiss() {
-    val dirName = binding.folderNameText.text
-    setFragmentResult(
-      STORAGE_DIR_RESULT_KEY,
-      Bundle().also {
-        it.apply {
-          putCharArray(STORAGE_DIR_NAME_KEY, password)
-          putBoolean(STORAGE_DIR_GIT_KEY, cacheEnabledChecked)
+  private suspend fun createDirectory() {
+    val newName = binding.folderNameText.text?.toString()?.trim('/')
+    if (newName.isNullOrEmpty()) return
+
+    val toBeGitBacked = binding.newFolderSetGpgKey.isChecked
+
+    newFolder =
+      withContext(dispatcherProvider.io()) {
+        Environment.getExternalStorageDirectory().resolve("PasswordStore").resolve(newName)
+      }
+
+    val errorRes =
+      withContext(dispatcherProvider.io()) {
+        when {
+          !newFolder.isInsideSharedFolder() -> R.string.message_error_destination_outside_repo
+          newFolder.isDirectory() -> R.string.folder_creation_err_folder_exists
+          newFolder.exists() -> R.string.folder_creation_err_file_exists
+          else -> 0
         }
-      },
-    )
-    dismissAllowingStateLoss()
+      }
+
+    if (errorRes > 0) {
+      binding.folderNameContainer.error = getString(errorRes)
+      return
+    }
+
+    withContext(dispatcherProvider.io()) { newFolder.mkdirs() }
+
+    dismiss()
   }
 
-  companion object {
-    const val STORAGE_DIR_RESULT_KEY = "storage_dir_result"
-    const val STORAGE_DIR_NAME_KEY = "storage_dir_name"
-    const val STORAGE_DIR_GIT_KEY =  "storage_dir_git"
+  /**
+   * Checks if this [File] is in the shared external app directory
+   */
+  private fun File.isInsideSharedFolder(): Boolean {
+    return canonicalPath.contains(Environment.getExternalStorageDirectory().resolve("PasswordStore").canonicalPath)
   }
 }
