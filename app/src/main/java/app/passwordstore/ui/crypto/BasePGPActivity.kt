@@ -21,7 +21,12 @@ import androidx.fragment.app.setFragmentResultListener
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.R
 import app.passwordstore.crypto.PGPIdentifier
+import app.passwordstore.crypto.errors.CryptoHandlerException
+import app.passwordstore.crypto.errors.IncorrectPassphraseException
+import app.passwordstore.data.crypto.CardPinBlockedException
+import app.passwordstore.data.crypto.CardPinException
 import app.passwordstore.data.crypto.CryptoRepository
+import app.passwordstore.data.crypto.WrongCardException
 import app.passwordstore.data.passfile.PasswordEntry
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.injection.prefs.PGPPassphrases
@@ -34,6 +39,10 @@ import app.passwordstore.util.auth.BiometricAuthenticator.Result as BiometricRes
 import app.passwordstore.util.coroutines.DispatcherProvider
 import app.passwordstore.util.crypto.AESEncryption
 import app.passwordstore.util.crypto.AESEncryption.KeyType
+import app.passwordstore.util.crypto.CardPromptCancelledException
+import app.passwordstore.util.crypto.NoCardReaderException
+import app.passwordstore.util.crypto.supportsOpenPgpCards
+import app.passwordstore.util.crypto.withOpenPgpCard
 import app.passwordstore.util.extensions.b64Decode
 import app.passwordstore.util.extensions.clipboard
 import app.passwordstore.util.extensions.commitChange
@@ -46,11 +55,16 @@ import app.passwordstore.util.extensions.wipe
 import app.passwordstore.util.passkey.PasskeyCredential
 import app.passwordstore.util.settings.Constants
 import app.passwordstore.util.settings.PreferenceKeys
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.get
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.runCatching
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.CharBuffer
 import java.time.Instant
@@ -59,6 +73,7 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.math.max
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -94,6 +109,9 @@ open class BasePGPActivity : AppCompatActivity() {
 
   /* Counter for the user's decryption (with passphrase) attempts */
   private var retries = 0
+
+  /* What to tell the user when asking for the PIN of an OpenPGP card once more */
+  private var cardPinError: String? = null
 
   private var secondsOnPause = 0L // seconds since Epoch upon pause
   private var timeout = 0L
@@ -192,6 +210,7 @@ open class BasePGPActivity : AppCompatActivity() {
   private fun openKeyManagerDialog(
     title: String,
     message: String,
+    onUseCardClick: (() -> Unit)? = null,
     onPositiveButtonClick: () -> Unit,
   ) =
     MaterialAlertDialogBuilder(this@BasePGPActivity)
@@ -203,6 +222,11 @@ open class BasePGPActivity : AppCompatActivity() {
         onPositiveButtonClick()
       }
       .setNegativeButton(R.string.dialog_cancel) { _, _ -> finish() }
+      .apply {
+        onUseCardClick?.let { onClick ->
+          setNeutralButton(R.string.no_decryption_keys_dialog_use_card) { _, _ -> onClick() }
+        }
+      }
       .show()
 
   /* Function to execute [onKeysExist] only if there are PGP keys imported in the app's key manager.
@@ -294,7 +318,7 @@ open class BasePGPActivity : AppCompatActivity() {
       val idsWithKey = ids.filter { repository.hasKey(it) }
       val idsWithDecryptionKey = idsWithKey.filter { repository.hasDecKey(it) }
 
-      if (idsWithDecryptionKey.isEmpty()) {
+      if (idsWithDecryptionKey.isEmpty() && !repository.needsCard(ids)) {
         /**
          * The app does not provide secret decryption keys with the requested key IDs; open Key
          * Manager in key creation/import mode and let the user _import_ the needed PGP keys
@@ -314,7 +338,16 @@ open class BasePGPActivity : AppCompatActivity() {
             ids.joinToString(", ")
           }
         val message = getString(R.string.no_decryption_keys_dialog_message, missingDecKeysForIds)
-        openKeyManagerDialog(title, message) {
+        // With public keys only, the secret ones may well be on a card
+        val onUseCard = {
+          settings.edit { putBoolean(PreferenceKeys.USE_OPENPGP_CARD, true) }
+          onKeysExist(ids)
+        }
+        openKeyManagerDialog(
+          title,
+          message,
+          onUseCard.takeIf { idsWithKey.isNotEmpty() && supportsOpenPgpCards() },
+        ) {
           keyImportAction.launch(PGPKeyListActivity.newIntent(this@BasePGPActivity))
         }
       } else {
@@ -473,8 +506,14 @@ open class BasePGPActivity : AppCompatActivity() {
     if (++retries > MAX_RETRIES) finish()
 
     val dialog =
-      PasswordDialog.newInstance(getEmailsFromIdentifiers(identifiers), cacheOptionVisible = true)
-    if (isError) dialog.setError()
+      PasswordDialog.newInstance(
+        getEmailsFromIdentifiers(identifiers),
+        cacheOptionVisible = true,
+        titleRes =
+          if (repository.needsCard(identifiers)) R.string.openpgp_card_pin_title
+          else R.string.ssh_keygen_passphrase,
+      )
+    if (isError) dialog.setError(cardPinError)
     dialog.show(supportFragmentManager, "PASSWORD_DIALOG")
     dialog.setFragmentResultListener(PasswordDialog.PASSWORD_RESULT_KEY) { key, bundle ->
       if (key == PasswordDialog.PASSWORD_RESULT_KEY) {
@@ -828,7 +867,8 @@ open class BasePGPActivity : AppCompatActivity() {
       identifiers.map { it.toString() }.contains(it)
     }
     lifecycleScope.launch(dispatcherProvider.main()) {
-      if (!repository.isPasswordProtected(identifiers) && !isError) {
+      val needsCard = repository.needsCard(identifiers)
+      if (!needsCard && !repository.isPasswordProtected(identifiers) && !isError) {
         // try passphraseless decryption first
         decryptWithPassphrase(mapOf("" to null), identifiers)
       } else if (!isError && !passphrases.isEmpty()) {
@@ -842,6 +882,73 @@ open class BasePGPActivity : AppCompatActivity() {
         askPassphrase(isError, identifiers)
       }
     }
+  }
+
+  /**
+   * Decrypts [encryptedMessage] into [message] with the secret keys known to the app or, failing
+   * that, with an OpenPGP card. In the latter case, [passphrases] are PINs.
+   *
+   * A PIN the card did not accept is reported like a wrong passphrase, which has subclasses drop it
+   * from the caches and ask again. If the card cannot be used, the user is told why, the activity
+   * is finished, and this function does not return.
+   */
+  protected suspend fun decryptEntry(
+    passphrases: Map<String, CharArray?>,
+    identifiers: List<PGPIdentifier>,
+    encryptedMessage: ByteArrayInputStream,
+    message: ByteArrayOutputStream,
+  ): List<Pair<String, Result<ByteArrayOutputStream, CryptoHandlerException>>> {
+    cardPinError = null
+    if (!repository.needsCard(identifiers))
+      return repository.decrypt(passphrases, identifiers, encryptedMessage, message)
+    return try {
+      val id =
+        withOpenPgpCard(dispatcherProvider) { card ->
+          repository.decryptWithCard(card, passphrases, identifiers, encryptedMessage, message)
+        }
+      listOf(id to Ok(message))
+    } catch (e: CardPinException) {
+      cardPinError =
+        when (e.problem) {
+          CardPinException.Problem.MISSING -> getString(R.string.openpgp_card_pin_missing)
+          CardPinException.Problem.LENGTH -> getString(R.string.openpgp_card_pin_length)
+          CardPinException.Problem.WRONG ->
+            e.triesLeft?.let {
+              resources.getQuantityString(R.plurals.openpgp_card_pin_wrong_tries_left, it, it)
+            } ?: getString(R.string.openpgp_card_pin_wrong)
+        }
+      listOf(e.id to Err(IncorrectPassphraseException(e.message, e)))
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      passphrases.values.forEach { it?.wipe() }
+      abortCardDecryption(e)
+    }
+  }
+
+  private suspend fun abortCardDecryption(error: Exception): Nothing {
+    logcat { error.asLog() }
+    if (!settings.getBoolean(PreferenceKeys.CACHE_PASSPHRASE, false)) {
+      cachedPassphrases.values.forEach { it.wipe() }
+      cachedPassphrases.clear()
+    }
+    withContext(dispatcherProvider.main()) {
+      if (error is CardPromptCancelledException) finish()
+      else
+        MaterialAlertDialogBuilder(this@BasePGPActivity)
+          .setMessage(
+            when (error) {
+              is WrongCardException -> R.string.openpgp_card_wrong_card
+              is CardPinBlockedException -> R.string.openpgp_card_pin_blocked
+              is NoCardReaderException -> R.string.openpgp_card_no_reader
+              else -> R.string.openpgp_card_failed
+            }
+          )
+          .setPositiveButton(R.string.dialog_ok, null)
+          .setOnDismissListener { finish() }
+          .show()
+    }
+    throw CancellationException("Decryption with the card was aborted", error)
   }
 
   /** Subclass-specific implementations */

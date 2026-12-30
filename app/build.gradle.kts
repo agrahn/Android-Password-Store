@@ -103,6 +103,8 @@ dependencies {
   testImplementation(libs.testing.robolectric)
   testImplementation(libs.testing.sharedPrefsMock)
   testImplementation(libs.bundles.testDependencies)
+  testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.thirdparty.pgpainless)
   // implementation(libs.thirdparty.leakcanary.plumber)
 }
 

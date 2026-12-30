@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file
 
 ### Added
 
+- Decrypt entries with an OpenPGP card, such as a YubiKey, over NFC or USB. Import the public key and turn on "Decrypt with a security key" in the PGP settings
 - Allow existing, external password directory, Device › PasswordStore › store, that is not backed by Git
 - PGP key look-up from `.gpg-id` content by user ID substring match (`substr`, `*substr`) and by partial match on email address (`@email_substr`); see `info gnupg` -> `How to Specify a User Id.`
 - Initialisation of sshj using the preconfigured `SecurityProfile.DEFAULT`, which automatically selects PQC algorithms that are available on both sides

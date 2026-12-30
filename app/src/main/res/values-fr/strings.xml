@@ -283,4 +283,28 @@
   <string name="password_list_fab_content_description">Créer un nouveau mot de passe ou dossier</string>
   <string name="pgp_key_import_failed">Impossible d\'importer la clé PGP</string>
   <string name="pref_category_pgp_title">Paramètres PGP</string>
+  <!-- OpenPGP card (security key) -->
+  <string name="pref_use_openpgp_card_title">Déchiffrer avec une clé de sécurité</string>
+  <string name="pref_use_openpgp_card_summary">Utiliser une carte OpenPGP, par exemple une YubiKey, en NFC ou USB si seule la clé publique est dans le gestionnaire de clés</string>
+  <string name="no_decryption_keys_dialog_use_card">Clé de sécurité</string>
+  <string name="openpgp_card_pin_title">Code PIN de la clé de sécurité</string>
+  <string name="openpgp_card_pin_missing">Saisissez le code PIN de cette clé de sécurité</string>
+  <string name="openpgp_card_pin_length">La clé de sécurité n\'accepte pas un code PIN de cette longueur</string>
+  <string name="openpgp_card_pin_wrong">Code PIN erroné</string>
+  <plurals name="openpgp_card_pin_wrong_tries_left">
+    <item quantity="one">Code PIN erroné, %1$d essai restant avant blocage de la clé de sécurité</item>
+    <item quantity="many">Code PIN erroné, %1$d essais restants avant blocage de la clé de sécurité</item>
+    <item quantity="other">Code PIN erroné, %1$d essais restants avant blocage de la clé de sécurité</item>
+  </plurals>
+  <string name="openpgp_card_pin_blocked">Le code PIN de cette clé de sécurité est bloqué. Débloquez-le sur un ordinateur, par exemple avec GnuPG.</string>
+  <string name="openpgp_card_prompt_title">Clé de sécurité</string>
+  <string name="openpgp_card_prompt_present_any">Placez votre clé de sécurité au dos du téléphone, ou branchez-la</string>
+  <string name="openpgp_card_prompt_present_nfc">Placez votre clé de sécurité au dos du téléphone</string>
+  <string name="openpgp_card_prompt_present_usb">Branchez votre clé de sécurité</string>
+  <string name="openpgp_card_prompt_working">Déchiffrement en cours, ne retirez pas la clé de sécurité…</string>
+  <string name="openpgp_card_prompt_touch">Touchez le contact de votre clé de sécurité</string>
+  <string name="openpgp_card_prompt_retry">Connexion perdue. Présentez à nouveau la clé de sécurité.</string>
+  <string name="openpgp_card_wrong_card">Cette clé de sécurité ne contient pas de clé de déchiffrement pour cette entrée</string>
+  <string name="openpgp_card_no_reader">Clé de sécurité injoignable. Le NFC est-il activé ?</string>
+  <string name="openpgp_card_failed">Échec du déchiffrement avec la clé de sécurité</string>
 </resources>

@@ -558,5 +558,27 @@
   <string name="passkey_caller_unknown_failure">The passkey operation failed for the following reason:\n\n%1$s</string>
   <string name="passkey_caller_dialog_trust">Trust</string>
 The Passkey operation failed because the request is unsupported.
-
+  <!-- OpenPGP card (security key) -->
+  <string name="pref_use_openpgp_card_title">Decrypt with a security key</string>
+  <string name="pref_use_openpgp_card_summary">Use an OpenPGP card, such as a YubiKey, over NFC or USB if only the public key is in the key manager</string>
+  <string name="no_decryption_keys_dialog_use_card">Use security key</string>
+  <string name="openpgp_card_pin_title">Security key PIN</string>
+  <string name="openpgp_card_pin_missing">Enter the PIN of this security key</string>
+  <string name="openpgp_card_pin_length">The security key does not accept a PIN of this length</string>
+  <string name="openpgp_card_pin_wrong">Wrong PIN</string>
+  <plurals name="openpgp_card_pin_wrong_tries_left">
+    <item quantity="one">Wrong PIN, %1$d try left before the security key is blocked</item>
+    <item quantity="other">Wrong PIN, %1$d tries left before the security key is blocked</item>
+  </plurals>
+  <string name="openpgp_card_pin_blocked">The PIN of this security key is blocked. Unblock it on a computer, for example with GnuPG.</string>
+  <string name="openpgp_card_prompt_title">Security key</string>
+  <string name="openpgp_card_prompt_present_any">Hold your security key against the back of the phone, or plug it in</string>
+  <string name="openpgp_card_prompt_present_nfc">Hold your security key against the back of the phone</string>
+  <string name="openpgp_card_prompt_present_usb">Plug in your security key</string>
+  <string name="openpgp_card_prompt_working">Decrypting, keep the security key in place…</string>
+  <string name="openpgp_card_prompt_touch">Touch the contact on your security key</string>
+  <string name="openpgp_card_prompt_retry">Connection lost. Present the security key again.</string>
+  <string name="openpgp_card_wrong_card">This security key does not hold a decryption key for this entry</string>
+  <string name="openpgp_card_no_reader">The security key cannot be reached. Is NFC switched on?</string>
+  <string name="openpgp_card_failed">Decryption with the security key failed</string>
 </resources>

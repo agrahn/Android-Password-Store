@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import androidx.annotation.StringRes
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
@@ -28,6 +29,7 @@ class PasswordDialog : DialogFragment() {
 
   private val binding by unsafeLazy { DialogPasswordEntryBinding.inflate(layoutInflater) }
   private var isError: Boolean = false
+  private var errorMessage: String? = null
   private var cacheEnabledChecked: Boolean = false
   private var userIds: String? = null
   // dismiss calling activity after cancelling the dialog
@@ -36,7 +38,9 @@ class PasswordDialog : DialogFragment() {
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
     val builder = MaterialAlertDialogBuilder(requireContext())
     builder.setView(binding.root)
-    builder.setTitle(R.string.ssh_keygen_passphrase)
+    val title = getString(requireArguments().getInt(TITLE_EXTRA))
+    builder.setTitle(title)
+    binding.passwordField.hint = title
 
     userIds = requireArguments().getString(USER_IDS_EXTRA)
     userIds?.let {
@@ -57,7 +61,7 @@ class PasswordDialog : DialogFragment() {
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
     dialog.setOnShowListener {
       if (isError) {
-        binding.passwordField.error = getString(R.string.pgp_wrong_passphrase_input)
+        binding.passwordField.error = errorMessage ?: getString(R.string.pgp_wrong_passphrase_input)
       }
       binding.passwordEditText.apply {
         doOnTextChanged { _, _, _, _ -> binding.passwordField.error = null }
@@ -77,8 +81,9 @@ class PasswordDialog : DialogFragment() {
     return dialog
   }
 
-  fun setError() {
+  fun setError(message: String? = null) {
     isError = true
+    errorMessage = message
   }
 
   override fun onCancel(dialog: DialogInterface) {
@@ -106,6 +111,7 @@ class PasswordDialog : DialogFragment() {
     private const val USER_IDS_EXTRA = "user_ids"
     private const val CACHE_OPTION_EXTRA = "cache_option"
     private const val ON_CANCEL_FINISH = "finish_option"
+    private const val TITLE_EXTRA = "title"
 
     const val PASSWORD_RESULT_KEY = "password_result"
     const val PASSWORD_PHRASE_KEY = "password_phrase"
@@ -115,6 +121,7 @@ class PasswordDialog : DialogFragment() {
       userIds: String? = null,
       cacheOptionVisible: Boolean = false,
       onCancelFinish: Boolean = true,
+      @StringRes titleRes: Int = R.string.ssh_keygen_passphrase,
     ): PasswordDialog {
       val extras =
         Bundle().also {
@@ -122,6 +129,7 @@ class PasswordDialog : DialogFragment() {
             putString(USER_IDS_EXTRA, userIds)
             putBoolean(CACHE_OPTION_EXTRA, cacheOptionVisible)
             putBoolean(ON_CANCEL_FINISH, onCancelFinish)
+            putInt(TITLE_EXTRA, titleRes)
           }
         }
       val fragment = PasswordDialog()
