@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright © 2014-2026 The Android Password Store Authors. All Rights Reserved.
+  ~ SPDX-License-Identifier: GPL-3.0-only
+  -->
+
+<resources>
+  <string-array name="fast_unlock_option_labels">
+    <item>desactivado</item>
+    <item>con biometría (huella dactilar)</item>
+    <item>con PIN</item>
+  </string-array>
+  <string-array name="search_filter_mode_labels">
+    <item>coincidencia exacta</item>
+    <item>coincidencia relajada</item>
+  </string-array>
+</resources>
