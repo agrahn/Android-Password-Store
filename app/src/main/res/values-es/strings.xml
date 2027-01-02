@@ -40,10 +40,12 @@
   <string name="password_move_skipped_error_begin_message">%1$d de %2$d</string>
   <plurals name="password_move_skipped_error_continued_message">
     <item quantity="one">elemento</item>
+    <item quantity="many">elementos</item>
     <item quantity="other">elementos</item>
   </plurals>
   <plurals name="password_move_skipped_error_end_message">
     <item quantity="one">fue omitido. El fichero de destino ya existe.</item>
+    <item quantity="many">fueron omitidos. Los ficheros de destino ya existen.</item>
     <item quantity="other">fueron omitidos. Los ficheros de destino ya existen.</item>
   </plurals>
 
@@ -446,19 +448,23 @@
   <string name="pgp_key_import_skipped_existing">La clave ya existe (no se ha reemplazado)</string>
   <plurals name="pgp_key_import_success_title">
     <item quantity="one">Clave PGP importada con éxito</item>
+    <item quantity="many">Todas las claves PGP han sido importadas con éxito</item>
     <item quantity="other">Todas las claves PGP han sido importadas con éxito</item>
   </plurals>
   <plurals name="pgp_key_import_failure_title">
     <item quantity="one">No se ha importado la clave PGP</item>
+    <item quantity="many">No se han importado las claves PGP</item>
     <item quantity="other">No se han importado las claves PGP</item>
   </plurals>
   <string name="pgp_key_import_partial_success_title">No se han importado todas las claves PGP</string>
   <plurals name="pgp_key_import_success_message">
     <item quantity="one">La clave importada tiene el siguiente ID; por favor verifique que es correcto:</item>
+    <item quantity="many">Las claves importadas tienen los siguientes IDs; por favor verifique que son correctos:</item>
     <item quantity="other">Las claves importadas tienen los siguientes IDs; por favor verifique que son correctos:</item>
   </plurals>
   <plurals name="pgp_key_import_failure_message">
     <item quantity="one">No se ha podido importar la clave con el siguiente ID:</item>
+    <item quantity="many">No se han podido importar las claves con los siguientes IDs:</item>
     <item quantity="other">No se han podido importar las claves con los siguientes IDs:</item>
   </plurals>
   <string name="pgp_key_export_failed">No se pudo exportar la clave PGP</string>
