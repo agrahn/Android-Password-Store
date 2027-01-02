@@ -153,7 +153,7 @@ class RepoVisibilityFragment : Fragment(R.layout.fragment_repo_visibility) {
       }
   }
 
-  /** Fresh Git repository */
+  /** Fresh local repository */
   private fun createRepository() {
     val localDir = PasswordRepository.getRepositoryDirectory()
     runCatching {

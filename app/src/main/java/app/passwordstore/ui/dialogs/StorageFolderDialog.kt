@@ -5,6 +5,8 @@
 
 package app.passwordstore.ui.dialogs
 
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.runCatching
 import android.os.Environment
 import android.app.Dialog
 import android.content.DialogInterface
@@ -26,10 +28,14 @@ import app.passwordstore.util.settings.PreferenceKeys
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import androidx.appcompat.app.AlertDialog
+import app.passwordstore.injection.prefs.SettingsPreferences
+import android.content.SharedPreferences
+import androidx.core.content.edit
 
 /** [DialogFragment] to request name for a new, external storage folder from the user */
 class StorageFolderDialog : DialogFragment() {
 
+  @Inject @SettingsPreferences lateinit var settings: SharedPreferences
   @Inject lateinit var dispatcherProvider: DispatcherProvider
   private val binding by unsafeLazy { FolderDialogFragmentBinding.inflate(layoutInflater) }
   private lateinit var newFolder: File
@@ -72,14 +78,14 @@ class StorageFolderDialog : DialogFragment() {
   }
 
   private suspend fun createDirectory() {
-    val newName = binding.folderNameText.text?.toString()?.trim('/')
-    if (newName.isNullOrEmpty()) return
+    val relPath = binding.folderNameText.text?.toString()?.trim('/')
+    if (relPath.isNullOrEmpty()) return
 
     val toBeGitBacked = binding.newFolderSetGpgKey.isChecked
 
     newFolder =
       withContext(dispatcherProvider.io()) {
-        Environment.getExternalStorageDirectory().resolve("PasswordStore").resolve(newName)
+        Environment.getExternalStorageDirectory().resolve("PasswordStore").resolve(relPath)
       }
 
     val errorRes =
@@ -97,7 +103,27 @@ class StorageFolderDialog : DialogFragment() {
       return
     }
 
-    withContext(dispatcherProvider.io()) { newFolder.mkdirs() }
+    withContext(dispatcherProvider.io()) {
+	  runCatching {
+        check(newFolder.mkdirs()) { "Failed to create directory!" }
+
+	    settings.edit {
+	      putString(PreferenceKeys.PREF_SHARED_REPO_FOLDER, relPath)
+	      putBoolean(PreferenceKeys.PREF_SHARED_REPO, true)
+	    }
+
+	    if(toBeGitBacked) {
+          PasswordRepository.createRepository(newFolder)
+          PasswordRepository.initialize()
+	    }
+	  }	
+      .onErr { e ->
+        logcat(ERROR) { e.asLog() }
+        if (!newFolder.delete()) {
+          logcat { "Failed to delete local repository: $localDir" }
+        }
+      }
+	}
 
     dismiss()
   }

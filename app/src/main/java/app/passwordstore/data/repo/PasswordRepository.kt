@@ -127,6 +127,7 @@ object PasswordRepository {
     settings.edit {
       putBoolean(PreferenceKeys.REPOSITORY_INITIALIZED, false)
       putBoolean(PreferenceKeys.PREF_SHARED_REPO, false)
+      remove(PreferenceKeys.PREF_SHARED_REPO_FOLDER)
     }
   }
 
@@ -138,9 +139,10 @@ object PasswordRepository {
   }
 
   fun getRepositoryDirectory(): File =
-    if (settings.getBoolean(PreferenceKeys.PREF_SHARED_REPO, false))
-      Environment.getExternalStorageDirectory().resolve("PasswordStore").resolve("store")
-    else filesDir.resolve("store")
+    if (settings.getBoolean(PreferenceKeys.PREF_SHARED_REPO, false)) {
+	  val folder = settings.getString(PreferenceKeys.PREF_SHARED_REPO_FOLDER, "store")
+      Environment.getExternalStorageDirectory().resolve("PasswordStore").resolve(folder)
+    } else filesDir.resolve("store")
 
   /* referencePath: /a/b/c
    * /a/b/c/d/e/dir -> /d/e/dir
